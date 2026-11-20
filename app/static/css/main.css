@@ -1,0 +1,446 @@
+/* ============================================================
+   Catering Guys Connect — main.css
+   ============================================================ */
+
+/* ---- CSS Variables ---------------------------------------- */
+:root {
+    --primary:       #FF6B35;
+    --primary-dark:  #e55a28;
+    --secondary:     #2C3E50;
+    --accent:        #F7C59F;
+    --dark:          #1a1a2e;
+    --light:         #f8f9fa;
+    --success:       #2ecc71;
+    --warning:       #f39c12;
+    --font-main:     'Poppins', sans-serif;
+    --shadow-sm:     0 2px 15px rgba(0,0,0,.08);
+    --shadow-md:     0 8px 30px rgba(0,0,0,.12);
+    --shadow-lg:     0 15px 50px rgba(0,0,0,.18);
+    --radius:        12px;
+    --transition:    all .3s ease;
+}
+
+/* ---- Base -------------------------------------------------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+    font-family: var(--font-main);
+    color: #333;
+    overflow-x: hidden;
+}
+
+.text-primary-custom { color: var(--primary) !important; }
+.ls-2 { letter-spacing: 2px; }
+.section-label { font-size: .78rem; }
+.section-heading { font-size: clamp(1.8rem, 4vw, 2.8rem); line-height: 1.2; }
+.z-1 { z-index: 1; }
+
+/* ---- Loading animation ------------------------------------ */
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0);    }
+}
+
+/* ---- Navbar ----------------------------------------------- */
+#mainNav {
+    background: transparent;
+    transition: background .4s ease, box-shadow .4s ease, padding .3s ease;
+    padding-top: 1.2rem;
+    padding-bottom: 1.2rem;
+}
+
+#mainNav.scrolled {
+    background: rgba(26, 26, 46, .97) !important;
+    box-shadow: 0 4px 20px rgba(0,0,0,.35);
+    padding-top: .6rem;
+    padding-bottom: .6rem;
+    backdrop-filter: blur(10px);
+}
+
+.navbar-brand { font-size: 1.3rem !important; }
+.brand-emoji { font-size: 1.5rem; }
+
+.navbar-nav .nav-link {
+    font-weight: 500;
+    padding: .5rem 1rem;
+    position: relative;
+    transition: color .3s;
+}
+
+.navbar-nav .nav-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 50%;
+    width: 0; height: 2px;
+    background: var(--primary);
+    transition: width .3s, left .3s;
+}
+
+.navbar-nav .nav-link:hover::after {
+    width: 60%; left: 20%;
+}
+
+/* ---- Hero Section ----------------------------------------- */
+.hero-section {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 40%, #0f3460 70%, #1a1a2e 100%);
+    background-size: 400% 400%;
+    animation: gradientShift 10s ease infinite;
+    position: relative;
+    overflow: hidden;
+    padding-top: 90px;
+}
+
+@keyframes gradientShift {
+    0%   { background-position: 0% 50%;   }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%;   }
+}
+
+.hero-section::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: radial-gradient(ellipse at 20% 50%, rgba(255,107,53,.18) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, rgba(247,197,159,.12) 0%, transparent 50%);
+    pointer-events: none;
+}
+
+/* Background emoji decorations */
+.hero-bg-emojis { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+
+.bg-emoji {
+    position: absolute;
+    font-size: 2.5rem;
+    opacity: .07;
+    animation: floatBg 6s ease-in-out infinite;
+    user-select: none;
+}
+
+@keyframes floatBg {
+    0%, 100% { transform: translateY(0) rotate(0deg);    opacity: .07; }
+    50%       { transform: translateY(-20px) rotate(15deg); opacity: .12; }
+}
+
+/* Hero content */
+.hero-title {
+    font-size: clamp(3rem, 7vw, 5.5rem);
+    line-height: 1.1;
+    text-shadow: 0 2px 20px rgba(0,0,0,.3);
+    animation: fadeInUp .8s ease both;
+}
+
+.hero-subtitle { animation: fadeInUp .8s .15s ease both; }
+.hero-badge    { animation: fadeInUp .8s .05s ease both; }
+.hero-buttons  { animation: fadeInUp .8s .3s ease both; }
+
+.hero-btn-primary {
+    border-radius: 50px;
+    background: linear-gradient(135deg, var(--primary), var(--warning));
+    border: none;
+    transition: transform .2s, box-shadow .2s;
+}
+.hero-btn-primary:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(255,107,53,.45); }
+
+.hero-btn-secondary { border-radius: 50px; border-width: 2px; transition: var(--transition); }
+.hero-btn-secondary:hover { background: rgba(255,255,255,.1); transform: translateY(-2px); }
+
+/* Floating cards */
+.floating-cards-wrapper {
+    position: relative;
+    height: 480px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.floating-card {
+    position: absolute;
+    background: rgba(255,255,255,.12);
+    border: 1px solid rgba(255,255,255,.2);
+    backdrop-filter: blur(16px);
+    border-radius: 16px;
+    padding: .9rem 1.4rem;
+    color: white;
+    animation: floatCard 4s ease-in-out infinite;
+}
+
+.floating-card-inner { display: flex; align-items: center; gap: .8rem; }
+.floating-icon { font-size: 2rem; }
+.floating-num  { font-size: 1.4rem; font-weight: 800; }
+.floating-label { font-size: .78rem; opacity: .8; }
+
+.card-1 { top: 5%;  left: 0;   animation-delay: 0s;   }
+.card-2 { top: 25%; right: 0;  animation-delay: .6s;  }
+.card-3 { top: 55%; left: 5%;  animation-delay: 1.2s; }
+.card-4 { bottom: 5%;right: 5%;animation-delay: 1.8s; }
+
+@keyframes floatCard {
+    0%, 100% { transform: translateY(0);    }
+    50%       { transform: translateY(-12px); }
+}
+
+/* Hero illustration */
+.hero-illustration { position: absolute; z-index: 0; }
+.hero-plate {
+    font-size: 7rem;
+    animation: rotateFloat 6s ease-in-out infinite;
+    opacity: .15;
+}
+@keyframes rotateFloat {
+    0%, 100% { transform: rotate(-5deg) scale(1);    }
+    50%       { transform: rotate(5deg)  scale(1.05); }
+}
+
+/* Scroll indicator */
+.scroll-indicator { animation: bounce 2s infinite; }
+@keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(8px)} }
+
+/* ---- About Section ---------------------------------------- */
+.about-emoji-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    max-width: 400px;
+    margin: auto;
+}
+
+.about-emoji-card {
+    background: white;
+    border-radius: var(--radius);
+    padding: 1.2rem .8rem;
+    font-size: 1.8rem;
+    box-shadow: var(--shadow-sm);
+    transition: var(--transition);
+    text-align: center;
+}
+.about-emoji-card small { font-size: .7rem; color: #888; display: block; margin-top: .3rem; font-family: var(--font-main); }
+.about-emoji-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-md); }
+
+.about-emoji-center {
+    background: linear-gradient(135deg, var(--primary), var(--warning));
+    color: white;
+    transform: scale(1.1);
+}
+.about-emoji-center small { color: rgba(255,255,255,.8); }
+
+.feature-icon { font-size: 1.3rem; flex-shrink: 0; }
+
+/* ---- How It Works ----------------------------------------- */
+.step-card {
+    background: white;
+    border-radius: var(--radius);
+    padding: 2rem 1.5rem;
+    box-shadow: var(--shadow-sm);
+    border: 2px solid transparent;
+    transition: var(--transition);
+    position: relative;
+}
+.step-card:hover { border-color: var(--primary); box-shadow: var(--shadow-md); transform: translateY(-5px); }
+
+.step-number {
+    font-size: 3.5rem;
+    font-weight: 900;
+    color: rgba(255,107,53,.1);
+    line-height: 1;
+    margin-bottom: .5rem;
+}
+
+.step-emoji { font-size: 2.8rem; }
+
+.step-arrow {
+    position: absolute;
+    right: -22px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--primary);
+    font-size: 1.2rem;
+    z-index: 2;
+}
+
+/* ---- Services Section ------------------------------------- */
+.service-card { border-radius: var(--radius) !important; transition: var(--transition); cursor: default; }
+.service-card:hover { transform: translateY(-8px); box-shadow: 0 20px 50px rgba(0,0,0,.14) !important; }
+
+.service-icon {
+    font-size: 3rem;
+    display: block;
+    transition: transform .3s;
+}
+.service-card:hover .service-icon { transform: scale(1.15) rotate(-5deg); }
+
+/* ---- Benefits Section ------------------------------------- */
+.benefits-col { min-height: 420px; display: flex; align-items: center; }
+.benefits-orange { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); }
+.benefits-dark   { background: linear-gradient(135deg, var(--dark) 0%, #0f3460 100%); }
+.benefits-inner  { max-width: 500px; }
+
+.benefits-list li {
+    padding: .7rem 0;
+    border-bottom: 1px solid rgba(255,255,255,.12);
+    color: white;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: .8rem;
+}
+
+.benefit-check {
+    font-size: 1.1rem;
+    font-weight: 900;
+    flex-shrink: 0;
+}
+
+/* ---- Statistics Section ----------------------------------- */
+.stats-section {
+    background: linear-gradient(135deg, var(--dark) 0%, #0f3460 100%);
+    position: relative;
+}
+.stats-section::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, rgba(255,107,53,.1) 0%, transparent 70%);
+}
+
+.stat-card {
+    background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: var(--radius);
+    padding: 2.5rem 1.5rem;
+    transition: var(--transition);
+    position: relative;
+    z-index: 1;
+}
+.stat-card:hover { background: rgba(255,255,255,.1); transform: translateY(-5px); }
+
+.stat-icon  { font-size: 2.8rem; }
+.stat-number { font-size: clamp(2.5rem, 5vw, 4rem); display: inline; }
+.stat-suffix { font-size: 2rem; display: inline; }
+.stat-label  { font-size: .9rem; letter-spacing: .5px; }
+
+/* ---- Testimonials ----------------------------------------- */
+.testimonial-card {
+    background: white;
+    border-radius: 20px;
+    padding: 3rem 2.5rem;
+    max-width: 720px;
+    box-shadow: var(--shadow-md);
+    text-align: center;
+}
+
+.testimonial-avatar { font-size: 4rem; margin-bottom: 1rem; }
+.testimonial-stars  { font-size: 1.3rem; margin-bottom: 1.5rem; }
+.testimonial-quote  {
+    font-size: 1.1rem;
+    line-height: 1.8;
+    color: #555;
+    font-style: italic;
+    margin-bottom: 1.5rem;
+    position: relative;
+}
+.testimonial-quote::before { content: '\201C'; font-size: 4rem; color: var(--primary); opacity: .2; position: absolute; top: -1rem; left: 0; }
+.testimonial-name   { font-size: 1.1rem; color: var(--dark); }
+.testimonial-role   { font-size: .9rem; }
+
+.carousel-btn {
+    width: 44px; height: 44px;
+    background: var(--primary) !important;
+    border-radius: 50%;
+    top: 50%;
+    transform: translateY(-50%);
+    opacity: 1;
+}
+.carousel-dots button {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: #ccc;
+    border: none;
+    margin: 0 5px;
+    transition: background .3s, transform .3s;
+}
+.carousel-dots button.active { background: var(--primary); transform: scale(1.3); }
+
+/* ---- Contact Section -------------------------------------- */
+.contact-form-card { border-radius: var(--radius) !important; }
+
+.contact-input {
+    border: 2px solid #e9ecef;
+    border-radius: 10px;
+    padding: .75rem 1rem;
+    font-family: var(--font-main);
+    transition: border-color .3s, box-shadow .3s;
+}
+.contact-input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 .2rem rgba(255,107,53,.18);
+    outline: none;
+}
+
+.contact-info-icon { font-size: 2rem; flex-shrink: 0; }
+
+/* ---- Footer ----------------------------------------------- */
+.footer {
+    background: var(--dark);
+    border-top: 3px solid var(--primary);
+}
+
+.footer-links li + li { margin-top: .6rem; }
+.footer-links a {
+    color: rgba(255,255,255,.55);
+    text-decoration: none;
+    transition: color .3s, padding-left .3s;
+    font-size: .9rem;
+}
+.footer-links a:hover { color: var(--primary); padding-left: 5px; }
+.footer-links li:not(a) { color: rgba(255,255,255,.55); font-size: .9rem; }
+
+.social-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px; height: 40px;
+    background: rgba(255,255,255,.08);
+    border-radius: 50%;
+    color: white;
+    text-decoration: none;
+    transition: var(--transition);
+    font-size: .9rem;
+}
+.social-link:hover { background: var(--primary); color: white; transform: translateY(-3px); }
+.social-link.whatsapp:hover { background: #25D366; }
+
+/* ---- Scroll Reveal Animations ----------------------------- */
+.reveal {
+    opacity: 0;
+    transform: translateY(35px);
+    transition: opacity .7s ease, transform .7s ease;
+}
+.reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* ---- Responsive Overrides --------------------------------- */
+@media (max-width: 991.98px) {
+    .hero-section  { padding-top: 80px; padding-bottom: 2rem; }
+    .hero-title    { font-size: clamp(2.5rem, 8vw, 4rem); }
+    .benefits-col  { min-height: auto; }
+    .step-arrow    { display: none; }
+    .floating-cards-wrapper { height: 300px; }
+}
+
+@media (max-width: 767.98px) {
+    .navbar-collapse { background: rgba(26,26,46,.97); padding: 1rem; border-radius: var(--radius); margin-top: .5rem; }
+    .hero-title { font-size: 2.5rem; }
+    .about-emoji-grid { grid-template-columns: repeat(3, 1fr); gap: .6rem; }
+    .testimonial-card { padding: 2rem 1.2rem; }
+    .stat-number { font-size: 2.5rem; }
+}
+
+@media (max-width: 575.98px) {
+    .hero-buttons { flex-direction: column; }
+    .hero-btn-primary, .hero-btn-secondary { width: 100%; text-align: center; }
+    .section-heading { font-size: 1.8rem; }
+}

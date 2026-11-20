@@ -1,10 +1,617 @@
-{% extends 'base.html' %}
-{% block title %}Catering Guys Connect — Home{% endblock %}
+{% extends "base.html" %}
+
+{% block title %}Catering Guys Connect — Connect. Book. Serve.{% endblock %}
+
 {% block content %}
-<div class="container py-5 text-center">
-    <h1 class="display-4">Catering Guys Connect</h1>
-    <p class="lead">Connecting professional catering staff with events across India.</p>
-    <a href="{{ url_for('worker_auth.register') }}" class="btn btn-primary btn-lg me-2">Join as Worker</a>
-    <a href="{{ url_for('auth.login') }}" class="btn btn-outline-secondary btn-lg">Admin Login</a>
+
+<!-- ===================== NAVBAR ===================== -->
+<nav class="navbar navbar-expand-lg navbar-dark fixed-top" id="mainNav">
+    <div class="container">
+        <a class="navbar-brand fw-bold fs-4" href="/">
+            <span class="brand-emoji">&#127860;</span> Catering Guys Connect
+        </a>
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav mx-auto">
+                <li class="nav-item"><a class="nav-link" href="#hero">Home</a></li>
+                <li class="nav-item"><a class="nav-link" href="#about">About Us</a></li>
+                <li class="nav-item"><a class="nav-link" href="#services">Services</a></li>
+                <li class="nav-item"><a class="nav-link" href="#how-it-works">How It Works</a></li>
+                <li class="nav-item"><a class="nav-link" href="#contact">Contact Us</a></li>
+            </ul>
+            <div class="d-flex gap-2 flex-wrap justify-content-center">
+                <a href="/admin/login" class="btn btn-outline-light btn-sm px-3">
+                    <i class="fas fa-user-shield me-1"></i>Admin Login
+                </a>
+                <a href="/worker/login" class="btn btn-outline-warning btn-sm px-3">
+                    <i class="fas fa-hard-hat me-1"></i>Worker Login
+                </a>
+                <a href="/worker/register" class="btn btn-warning btn-sm px-3 fw-semibold">
+                    <i class="fas fa-rocket me-1"></i>Register
+                </a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- ===================== HERO SECTION ===================== -->
+<section id="hero" class="hero-section d-flex align-items-center">
+    <div class="hero-bg-emojis" aria-hidden="true">
+        <span class="bg-emoji" style="top:10%;left:5%;animation-delay:0s">&#127860;</span>
+        <span class="bg-emoji" style="top:20%;left:85%;animation-delay:0.5s">&#127866;</span>
+        <span class="bg-emoji" style="top:60%;left:8%;animation-delay:1s">&#127860;</span>
+        <span class="bg-emoji" style="top:75%;left:90%;animation-delay:1.5s">&#129473;</span>
+        <span class="bg-emoji" style="top:40%;left:92%;animation-delay:2s">&#127881;</span>
+        <span class="bg-emoji" style="top:85%;left:50%;animation-delay:2.5s">&#129379;</span>
+        <span class="bg-emoji" style="top:50%;left:2%;animation-delay:3s">&#127863;</span>
+        <span class="bg-emoji" style="top:30%;left:50%;animation-delay:3.5s">&#11088;</span>
+    </div>
+
+    <div class="container position-relative z-1">
+        <div class="row align-items-center">
+            <div class="col-lg-7 hero-content text-white">
+                <div class="hero-badge mb-3 reveal">
+                    <span class="badge bg-warning text-dark px-3 py-2 rounded-pill fs-6">
+                        &#128640; #1 Catering Workforce Platform
+                    </span>
+                </div>
+                <h1 class="hero-title fw-black mb-4 reveal">
+                    Connect.<br>Book.<br>
+                    <span class="text-warning">Serve.</span>
+                </h1>
+                <p class="hero-subtitle mb-5 reveal" style="font-size:1.2rem;opacity:0.9;max-width:540px;">
+                    The smartest platform for catering staff recruitment and management. Automate your entire catering workforce with real-time tracking, smart selection and instant payments.
+                </p>
+                <div class="hero-buttons d-flex gap-3 flex-wrap reveal">
+                    <a href="/worker/register" class="btn btn-warning btn-lg px-5 py-3 fw-bold shadow-lg hero-btn-primary">
+                        <i class="fas fa-rocket me-2"></i>Get Started Free
+                    </a>
+                    <a href="/admin/login" class="btn btn-outline-light btn-lg px-5 py-3 fw-semibold hero-btn-secondary">
+                        <i class="fas fa-tachometer-alt me-2"></i>Admin Portal
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-lg-5 d-none d-lg-block position-relative">
+                <div class="floating-cards-wrapper">
+                    <div class="floating-card card-1 reveal">
+                        <div class="floating-card-inner">
+                            <span class="floating-icon">&#128119;</span>
+                            <div>
+                                <div class="floating-num">500+</div>
+                                <div class="floating-label">Active Workers</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="floating-card card-2 reveal">
+                        <div class="floating-card-inner">
+                            <span class="floating-icon">&#127881;</span>
+                            <div>
+                                <div class="floating-num">200+</div>
+                                <div class="floating-label">Events Completed</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="floating-card card-3 reveal">
+                        <div class="floating-card-inner">
+                            <span class="floating-icon">&#8987;</span>
+                            <div>
+                                <div class="floating-num">24/7</div>
+                                <div class="floating-label">Support Available</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="floating-card card-4 reveal">
+                        <div class="floating-card-inner">
+                            <span class="floating-icon">&#127961;</span>
+                            <div>
+                                <div class="floating-num">15+</div>
+                                <div class="floating-label">Cities Served</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="hero-illustration">
+                        <div class="hero-plate">&#127860;</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="scroll-indicator text-center mt-5">
+            <a href="#about" class="text-white-50">
+                <i class="fas fa-chevron-down fa-bounce"></i>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- ===================== ABOUT SECTION ===================== -->
+<section id="about" class="py-5 bg-light">
+    <div class="container py-5">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6 reveal">
+                <div class="about-illustration text-center">
+                    <div class="about-emoji-grid">
+                        <div class="about-emoji-card">&#129473;<br><small>Chefs</small></div>
+                        <div class="about-emoji-card">&#127866;<br><small>Events</small></div>
+                        <div class="about-emoji-card">&#128241;<br><small>Mobile</small></div>
+                        <div class="about-emoji-card">&#128176;<br><small>Payments</small></div>
+                        <div class="about-emoji-card about-emoji-center">&#127860;<br><small>Platform</small></div>
+                        <div class="about-emoji-card">&#128202;<br><small>Analytics</small></div>
+                        <div class="about-emoji-card">&#128506;<br><small>Tracking</small></div>
+                        <div class="about-emoji-card">&#129309;<br><small>Connect</small></div>
+                        <div class="about-emoji-card">&#9889;<br><small>Instant</small></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 reveal">
+                <span class="section-label text-warning fw-semibold text-uppercase ls-2">About Us</span>
+                <h2 class="section-heading fw-black mt-2 mb-4">About Catering<br><span class="text-primary-custom">Guys Connect</span></h2>
+                <p class="text-muted mb-4" style="font-size:1.05rem;line-height:1.8;">
+                    Catering Guys Connect is a next-generation workforce management platform built specifically for the catering industry. We bridge the gap between catering businesses that need reliable, skilled staff and talented catering professionals seeking flexible work opportunities.
+                </p>
+                <p class="text-muted mb-5" style="font-size:1.05rem;line-height:1.8;">
+                    Our intelligent matching algorithm ensures the right worker gets the right event every time — cutting hiring time by 80% and dramatically improving event quality and reliability.
+                </p>
+                <div class="feature-highlights">
+                    <div class="feature-item d-flex align-items-start mb-3">
+                        <span class="feature-icon me-3">&#9989;</span>
+                        <div>
+                            <h6 class="fw-bold mb-1">Automated Recruitment</h6>
+                            <p class="text-muted mb-0 small">Our AI-driven system automatically screens, selects and notifies the best-matched workers for every event.</p>
+                        </div>
+                    </div>
+                    <div class="feature-item d-flex align-items-start mb-3">
+                        <span class="feature-icon me-3">&#9989;</span>
+                        <div>
+                            <h6 class="fw-bold mb-1">Real-time Tracking</h6>
+                            <p class="text-muted mb-0 small">Track worker attendance, event progress and performance metrics in real time from any device.</p>
+                        </div>
+                    </div>
+                    <div class="feature-item d-flex align-items-start">
+                        <span class="feature-icon me-3">&#9989;</span>
+                        <div>
+                            <h6 class="fw-bold mb-1">Smart Payments</h6>
+                            <p class="text-muted mb-0 small">Automated salary calculation and processing based on attendance, hours worked and performance ratings.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===================== HOW IT WORKS ===================== -->
+<section id="how-it-works" class="py-5 bg-white">
+    <div class="container py-5">
+        <div class="text-center mb-5 reveal">
+            <span class="section-label text-warning fw-semibold text-uppercase ls-2">Process</span>
+            <h2 class="section-heading fw-black mt-2">How It <span class="text-primary-custom">Works</span></h2>
+            <p class="text-muted mt-3" style="max-width:580px;margin:auto;">Five simple steps from event creation to automatic payment — all handled by our platform.</p>
+        </div>
+        <div class="row g-4 align-items-stretch justify-content-center">
+            <div class="col-12 col-sm-6 col-lg reveal">
+                <div class="step-card text-center h-100">
+                    <div class="step-number">01</div>
+                    <div class="step-emoji">&#128203;</div>
+                    <h5 class="fw-bold mt-3 mb-2">Admin Creates Event</h5>
+                    <p class="text-muted small mb-0">Set requirements, location, date and salary parameters in minutes.</p>
+                </div>
+                <div class="step-arrow d-none d-lg-flex"><i class="fas fa-chevron-right"></i></div>
+            </div>
+            <div class="col-12 col-sm-6 col-lg reveal">
+                <div class="step-card text-center h-100">
+                    <div class="step-number">02</div>
+                    <div class="step-emoji">&#129302;</div>
+                    <h5 class="fw-bold mt-3 mb-2">Smart Selection</h5>
+                    <p class="text-muted small mb-0">System finds and ranks best-matched workers based on skills, location and availability.</p>
+                </div>
+                <div class="step-arrow d-none d-lg-flex"><i class="fas fa-chevron-right"></i></div>
+            </div>
+            <div class="col-12 col-sm-6 col-lg reveal">
+                <div class="step-card text-center h-100">
+                    <div class="step-number">03</div>
+                    <div class="step-emoji">&#128241;</div>
+                    <h5 class="fw-bold mt-3 mb-2">Workers Confirm</h5>
+                    <p class="text-muted small mb-0">Workers receive WhatsApp notifications and accept or reject via mobile.</p>
+                </div>
+                <div class="step-arrow d-none d-lg-flex"><i class="fas fa-chevron-right"></i></div>
+            </div>
+            <div class="col-12 col-sm-6 col-lg reveal">
+                <div class="step-card text-center h-100">
+                    <div class="step-number">04</div>
+                    <div class="step-emoji">&#127881;</div>
+                    <h5 class="fw-bold mt-3 mb-2">Event Happens</h5>
+                    <p class="text-muted small mb-0">QR code-based attendance tracking ensures accurate records throughout the event.</p>
+                </div>
+                <div class="step-arrow d-none d-lg-flex"><i class="fas fa-chevron-right"></i></div>
+            </div>
+            <div class="col-12 col-sm-6 col-lg reveal">
+                <div class="step-card text-center h-100">
+                    <div class="step-number">05</div>
+                    <div class="step-emoji">&#128176;</div>
+                    <h5 class="fw-bold mt-3 mb-2">Auto Payment</h5>
+                    <p class="text-muted small mb-0">Salary is automatically calculated based on attendance and hours, then processed instantly.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===================== SERVICES SECTION ===================== -->
+<section id="services" class="py-5 bg-light">
+    <div class="container py-5">
+        <div class="text-center mb-5 reveal">
+            <span class="section-label text-warning fw-semibold text-uppercase ls-2">What We Offer</span>
+            <h2 class="section-heading fw-black mt-2">Our <span class="text-primary-custom">Services</span></h2>
+            <p class="text-muted mt-3" style="max-width:580px;margin:auto;">We provide professional catering staff for every occasion — from intimate private dining to large-scale corporate events.</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-sm-6 col-lg-4 reveal">
+                <div class="service-card card border-0 shadow-sm h-100">
+                    <div class="card-body text-center p-4">
+                        <div class="service-icon mb-3">&#128146;</div>
+                        <h5 class="fw-bold mb-2">Wedding Catering</h5>
+                        <p class="text-muted small mb-3">Full-service wedding event staffing. From servers to chefs — we handle the full complement for your perfect day.</p>
+                        <span class="badge bg-warning-subtle text-warning-emphasis px-3 py-2 rounded-pill">Most Popular</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-4 reveal">
+                <div class="service-card card border-0 shadow-sm h-100">
+                    <div class="card-body text-center p-4">
+                        <div class="service-icon mb-3">&#127970;</div>
+                        <h5 class="fw-bold mb-2">Corporate Events</h5>
+                        <p class="text-muted small mb-3">Professional office and corporate catering staff for conferences, board meetings and company celebrations.</p>
+                        <span class="badge bg-primary-subtle text-primary-emphasis px-3 py-2 rounded-pill">Business</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-4 reveal">
+                <div class="service-card card border-0 shadow-sm h-100">
+                    <div class="card-body text-center p-4">
+                        <div class="service-icon mb-3">&#127874;</div>
+                        <h5 class="fw-bold mb-2">Birthday Parties</h5>
+                        <p class="text-muted small mb-3">Fun, festive and energetic catering teams for birthday celebrations of all sizes and styles.</p>
+                        <span class="badge bg-success-subtle text-success-emphasis px-3 py-2 rounded-pill">Festive</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-4 reveal">
+                <div class="service-card card border-0 shadow-sm h-100">
+                    <div class="card-body text-center p-4">
+                        <div class="service-icon mb-3">&#127760;</div>
+                        <h5 class="fw-bold mb-2">Social Gatherings</h5>
+                        <p class="text-muted small mb-3">Community events, charity galas and social occasions — we provide the right team for every gathering.</p>
+                        <span class="badge bg-info-subtle text-info-emphasis px-3 py-2 rounded-pill">Community</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-4 reveal">
+                <div class="service-card card border-0 shadow-sm h-100">
+                    <div class="card-body text-center p-4">
+                        <div class="service-icon mb-3">&#127795;</div>
+                        <h5 class="fw-bold mb-2">Outdoor Catering</h5>
+                        <p class="text-muted small mb-3">Experienced outdoor venue catering management for garden parties, festivals and alfresco dining events.</p>
+                        <span class="badge bg-success-subtle text-success-emphasis px-3 py-2 rounded-pill">Outdoor</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-4 reveal">
+                <div class="service-card card border-0 shadow-sm h-100">
+                    <div class="card-body text-center p-4">
+                        <div class="service-icon mb-3">&#127860;</div>
+                        <h5 class="fw-bold mb-2">Private Dining</h5>
+                        <p class="text-muted small mb-3">Exclusive private event staffing for intimate dinners, VIP experiences and bespoke dining occasions.</p>
+                        <span class="badge bg-danger-subtle text-danger-emphasis px-3 py-2 rounded-pill">Premium</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===================== BENEFITS SECTION ===================== -->
+<section id="benefits" class="benefits-section">
+    <div class="container-fluid px-0">
+        <div class="row g-0">
+            <div class="col-lg-6 benefits-col benefits-orange p-5 reveal">
+                <div class="benefits-inner px-lg-4 py-4">
+                    <h3 class="fw-black text-white mb-2">For Catering Businesses</h3>
+                    <p class="text-white opacity-75 mb-4">Streamline your entire workforce operation</p>
+                    <ul class="benefits-list list-unstyled">
+                        <li><span class="benefit-check">&#10003;</span> No more manual calling and scheduling</li>
+                        <li><span class="benefit-check">&#10003;</span> Automatic worker selection and matching</li>
+                        <li><span class="benefit-check">&#10003;</span> Real-time event tracking dashboard</li>
+                        <li><span class="benefit-check">&#10003;</span> Automated salary management</li>
+                        <li><span class="benefit-check">&#10003;</span> Performance analytics and reporting</li>
+                        <li><span class="benefit-check">&#10003;</span> QR code attendance verification</li>
+                    </ul>
+                    <a href="/admin/login" class="btn btn-light text-warning fw-bold px-4 py-2 mt-3">
+                        <i class="fas fa-tachometer-alt me-2"></i>Start Managing
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-6 benefits-col benefits-dark p-5 reveal">
+                <div class="benefits-inner px-lg-4 py-4">
+                    <h3 class="fw-black text-white mb-2">For Catering Workers</h3>
+                    <p class="text-white opacity-75 mb-4">The easiest way to find and manage catering work</p>
+                    <ul class="benefits-list list-unstyled">
+                        <li><span class="benefit-check text-warning">&#10003;</span> Easy job discovery near you</li>
+                        <li><span class="benefit-check text-warning">&#10003;</span> Mobile-first experience</li>
+                        <li><span class="benefit-check text-warning">&#10003;</span> Transparent salary information upfront</li>
+                        <li><span class="benefit-check text-warning">&#10003;</span> Complete work history tracking</li>
+                        <li><span class="benefit-check text-warning">&#10003;</span> WhatsApp instant notifications</li>
+                        <li><span class="benefit-check text-warning">&#10003;</span> Flexible scheduling on your terms</li>
+                    </ul>
+                    <a href="/worker/register" class="btn btn-warning fw-bold px-4 py-2 mt-3">
+                        <i class="fas fa-hard-hat me-2"></i>Join as Worker
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===================== STATISTICS SECTION ===================== -->
+<section id="stats" class="stats-section py-5">
+    <div class="container py-5">
+        <div class="text-center mb-5 reveal">
+            <span class="section-label text-warning fw-semibold text-uppercase ls-2">Our Impact</span>
+            <h2 class="section-heading fw-black text-white mt-2">Numbers That <span class="text-warning">Speak</span></h2>
+        </div>
+        <div class="row g-4 justify-content-center">
+            <div class="col-sm-6 col-lg-3 reveal">
+                <div class="stat-card text-center">
+                    <div class="stat-icon mb-3">&#128119;</div>
+                    <div class="stat-number counter text-warning fw-black" data-target="{{ stats.total_workers or 500 }}">0</div>
+                    <div class="stat-suffix text-warning fw-bold">+</div>
+                    <div class="stat-label text-white-50 mt-2">Workers Registered</div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-3 reveal">
+                <div class="stat-card text-center">
+                    <div class="stat-icon mb-3">&#127881;</div>
+                    <div class="stat-number counter text-warning fw-black" data-target="{{ stats.completed_events or 200 }}">0</div>
+                    <div class="stat-suffix text-warning fw-bold">+</div>
+                    <div class="stat-label text-white-50 mt-2">Events Completed</div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-3 reveal">
+                <div class="stat-card text-center">
+                    <div class="stat-icon mb-3">&#127961;</div>
+                    <div class="stat-number counter text-warning fw-black" data-target="{{ stats.cities_served or 15 }}">0</div>
+                    <div class="stat-suffix text-warning fw-bold">+</div>
+                    <div class="stat-label text-white-50 mt-2">Cities Served</div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-3 reveal">
+                <div class="stat-card text-center">
+                    <div class="stat-icon mb-3">&#128522;</div>
+                    <div class="stat-number text-warning fw-black">98</div>
+                    <div class="stat-suffix text-warning fw-bold">%</div>
+                    <div class="stat-label text-white-50 mt-2">Happy Clients</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===================== TESTIMONIALS ===================== -->
+<section id="testimonials" class="py-5 bg-light">
+    <div class="container py-5">
+        <div class="text-center mb-5 reveal">
+            <span class="section-label text-warning fw-semibold text-uppercase ls-2">Testimonials</span>
+            <h2 class="section-heading fw-black mt-2">What People <span class="text-primary-custom">Say</span></h2>
+        </div>
+        <div id="testimonialCarousel" class="carousel slide" data-bs-ride="carousel">
+            <div class="carousel-inner">
+                <div class="carousel-item active">
+                    <div class="testimonial-card mx-auto">
+                        <div class="testimonial-avatar">&#128105;&#8205;&#128188;</div>
+                        <div class="testimonial-stars">&#11088;&#11088;&#11088;&#11088;&#11088;</div>
+                        <blockquote class="testimonial-quote">
+                            "Catering Guys Connect completely transformed how we staff our events. What used to take hours of phone calls now happens automatically in minutes. Our event quality has never been higher!"
+                        </blockquote>
+                        <div class="testimonial-name fw-bold">Priya Sharma</div>
+                        <div class="testimonial-role text-muted">Event Manager, Royal Feasts Catering</div>
+                    </div>
+                </div>
+                <div class="carousel-item">
+                    <div class="testimonial-card mx-auto">
+                        <div class="testimonial-avatar">&#128104;&#8205;&#127859;</div>
+                        <div class="testimonial-stars">&#11088;&#11088;&#11088;&#11088;&#11088;</div>
+                        <blockquote class="testimonial-quote">
+                            "As a freelance catering worker, finding jobs used to be exhausting. Now I get WhatsApp notifications for events that match my skills and location. The salary transparency is a game changer!"
+                        </blockquote>
+                        <div class="testimonial-name fw-bold">Ravi Kumar</div>
+                        <div class="testimonial-role text-muted">Senior Chef &amp; Catering Professional</div>
+                    </div>
+                </div>
+                <div class="carousel-item">
+                    <div class="testimonial-card mx-auto">
+                        <div class="testimonial-avatar">&#129489;&#8205;&#128187;</div>
+                        <div class="testimonial-stars">&#11088;&#11088;&#11088;&#11088;&#11088;</div>
+                        <blockquote class="testimonial-quote">
+                            "The QR attendance system and automated payroll have saved us thousands of hours in administration. The platform is intuitive, reliable and the support team is outstanding."
+                        </blockquote>
+                        <div class="testimonial-name fw-bold">Anita Patel</div>
+                        <div class="testimonial-role text-muted">Operations Director, Golden Spoon Events</div>
+                    </div>
+                </div>
+            </div>
+            <button class="carousel-control-prev carousel-btn" type="button" data-bs-target="#testimonialCarousel" data-bs-slide="prev">
+                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+            </button>
+            <button class="carousel-control-next carousel-btn" type="button" data-bs-target="#testimonialCarousel" data-bs-slide="next">
+                <span class="carousel-control-next-icon" aria-hidden="true"></span>
+            </button>
+            <div class="carousel-indicators carousel-dots mt-4">
+                <button type="button" data-bs-target="#testimonialCarousel" data-bs-slide-to="0" class="active"></button>
+                <button type="button" data-bs-target="#testimonialCarousel" data-bs-slide-to="1"></button>
+                <button type="button" data-bs-target="#testimonialCarousel" data-bs-slide-to="2"></button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===================== CONTACT SECTION ===================== -->
+<section id="contact" class="py-5 bg-white">
+    <div class="container py-5">
+        <div class="text-center mb-5 reveal">
+            <span class="section-label text-warning fw-semibold text-uppercase ls-2">Get In Touch</span>
+            <h2 class="section-heading fw-black mt-2">Contact <span class="text-primary-custom">Us</span></h2>
+            <p class="text-muted mt-3" style="max-width:580px;margin:auto;">Have a question or want to get started? Reach out and we'll get back to you within 24 hours.</p>
+        </div>
+        <div class="row g-5 align-items-start">
+            <div class="col-lg-7 reveal">
+                <div class="contact-form-card card border-0 shadow-sm p-4 p-md-5">
+                    <h4 class="fw-bold mb-4">Send Us a Message</h4>
+                    <form id="contactForm" novalidate>
+                        <div class="row g-3">
+                            <div class="col-sm-6">
+                                <label class="form-label fw-semibold">Full Name <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control contact-input" id="contactName" placeholder="Your full name" required>
+                            </div>
+                            <div class="col-sm-6">
+                                <label class="form-label fw-semibold">Email Address <span class="text-danger">*</span></label>
+                                <input type="email" class="form-control contact-input" id="contactEmail" placeholder="your@email.com" required>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">Phone Number</label>
+                                <input type="tel" class="form-control contact-input" id="contactPhone" placeholder="+91 98765 43210">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">Message <span class="text-danger">*</span></label>
+                                <textarea class="form-control contact-input" id="contactMessage" rows="5" placeholder="Tell us about your catering needs..." required></textarea>
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-warning btn-lg fw-bold px-5 w-100">
+                                    <i class="fas fa-paper-plane me-2"></i>Send Message
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            <div class="col-lg-5 reveal">
+                <div class="contact-info ps-lg-3">
+                    <h4 class="fw-bold mb-4">Get In Touch</h4>
+                    <div class="contact-info-item d-flex align-items-start mb-4">
+                        <div class="contact-info-icon me-3">&#128222;</div>
+                        <div>
+                            <h6 class="fw-bold mb-1">Phone</h6>
+                            <p class="text-muted mb-0">+91 98765 43210</p>
+                            <p class="text-muted mb-0">+91 87654 32109</p>
+                        </div>
+                    </div>
+                    <div class="contact-info-item d-flex align-items-start mb-4">
+                        <div class="contact-info-icon me-3">&#128231;</div>
+                        <div>
+                            <h6 class="fw-bold mb-1">Email</h6>
+                            <p class="text-muted mb-0">hello@cateringguyconnect.com</p>
+                            <p class="text-muted mb-0">support@cateringguyconnect.com</p>
+                        </div>
+                    </div>
+                    <div class="contact-info-item d-flex align-items-start mb-5">
+                        <div class="contact-info-icon me-3">&#128205;</div>
+                        <div>
+                            <h6 class="fw-bold mb-1">Location</h6>
+                            <p class="text-muted mb-0">Catering Hub, 2nd Floor</p>
+                            <p class="text-muted mb-0">MG Road, Bangalore — 560001</p>
+                        </div>
+                    </div>
+                    <div class="contact-quick-links">
+                        <h6 class="fw-bold mb-3">Quick Actions</h6>
+                        <div class="d-grid gap-2">
+                            <a href="/worker/register" class="btn btn-warning fw-semibold">
+                                <i class="fas fa-hard-hat me-2"></i>Register as Worker
+                            </a>
+                            <a href="/admin/login" class="btn btn-outline-secondary fw-semibold">
+                                <i class="fas fa-tachometer-alt me-2"></i>Admin Dashboard
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===================== FOOTER ===================== -->
+<footer class="footer py-5">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="footer-brand mb-3">
+                    <span style="font-size:1.8rem">&#127860;</span>
+                    <span class="fw-bold text-white fs-5 ms-2">Catering Guys Connect</span>
+                </div>
+                <p class="text-white-50 mb-4" style="line-height:1.8;">
+                    The smartest platform connecting catering businesses with top-tier catering professionals across India. Automate recruitment, track events, and manage payments effortlessly.
+                </p>
+                <div class="footer-social d-flex gap-3">
+                    <a href="#" class="social-link" title="Facebook"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" class="social-link" title="Instagram"><i class="fab fa-instagram"></i></a>
+                    <a href="#" class="social-link" title="Twitter"><i class="fab fa-x-twitter"></i></a>
+                    <a href="#" class="social-link" title="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                    <a href="#" class="social-link whatsapp" title="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-2 offset-lg-1">
+                <h6 class="footer-heading fw-bold text-warning mb-3">Quick Links</h6>
+                <ul class="footer-links list-unstyled">
+                    <li><a href="#hero">Home</a></li>
+                    <li><a href="#about">About Us</a></li>
+                    <li><a href="#services">Services</a></li>
+                    <li><a href="#how-it-works">How It Works</a></li>
+                    <li><a href="#contact">Contact</a></li>
+                </ul>
+            </div>
+            <div class="col-sm-6 col-lg-2">
+                <h6 class="footer-heading fw-bold text-warning mb-3">For Workers</h6>
+                <ul class="footer-links list-unstyled">
+                    <li><a href="/worker/register">Register</a></li>
+                    <li><a href="/worker/login">Worker Login</a></li>
+                    <li><a href="#how-it-works">How to Join</a></li>
+                    <li><a href="#benefits">Benefits</a></li>
+                    <li><a href="#contact">Get Help</a></li>
+                </ul>
+            </div>
+            <div class="col-lg-3">
+                <h6 class="footer-heading fw-bold text-warning mb-3">Contact Info</h6>
+                <ul class="footer-links list-unstyled">
+                    <li class="d-flex align-items-start gap-2 mb-2">
+                        <span>&#128222;</span><span>+91 98765 43210</span>
+                    </li>
+                    <li class="d-flex align-items-start gap-2 mb-2">
+                        <span>&#128231;</span><span>hello@cateringguyconnect.com</span>
+                    </li>
+                    <li class="d-flex align-items-start gap-2 mb-2">
+                        <span>&#128205;</span><span>MG Road, Bangalore — 560001</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        <hr class="border-secondary my-4">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">
+            <p class="text-white-50 mb-0 small">&copy; 2024 Catering Guys Connect. All rights reserved.</p>
+            <p class="text-white-50 mb-0 small">Built with &#10084;&#65039; for the catering community</p>
+        </div>
+    </div>
+</footer>
+
+<!-- Toast for contact form -->
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index:11000">
+    <div id="contactToast" class="toast align-items-center text-bg-success border-0" role="alert">
+        <div class="d-flex">
+            <div class="toast-body fw-semibold">
+                <i class="fas fa-check-circle me-2"></i>Message sent! We will get back to you soon.
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+    </div>
 </div>
+
 {% endblock %}
