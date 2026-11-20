@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}Catering Guys Connect — Home{% endblock %}
+{% block content %}
+<div class="container py-5 text-center">
+    <h1 class="display-4">Catering Guys Connect</h1>
+    <p class="lead">Connecting professional catering staff with events across India.</p>
+    <a href="{{ url_for('worker_auth.register') }}" class="btn btn-primary btn-lg me-2">Join as Worker</a>
+    <a href="{{ url_for('auth.login') }}" class="btn btn-outline-secondary btn-lg">Admin Login</a>
+</div>
+{% endblock %}
