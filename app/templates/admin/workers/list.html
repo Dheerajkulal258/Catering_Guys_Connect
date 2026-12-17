@@ -1,0 +1,183 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Workers — Catering Guys Connect{% endblock %}
+
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-1"><i class="fas fa-users me-2 text-warning"></i>Workers</h2>
+        <p class="text-muted mb-0">{{ filters.total_count }} worker{{ 's' if filters.total_count != 1 else '' }} found</p>
+    </div>
+    <a href="{{ url_for('admin.add_worker') }}" class="btn btn-warning fw-semibold">
+        <i class="fas fa-plus me-1"></i> Add Worker
+    </a>
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    {% endfor %}
+{% endwith %}
+
+<!-- Filters -->
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form method="GET" action="{{ url_for('admin.list_workers') }}" class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">Search</label>
+                <input type="text" name="q" class="form-control form-control-sm" placeholder="Name, phone, ID…" value="{{ filters.q }}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold">Skill</label>
+                <select name="skill" class="form-select form-select-sm">
+                    <option value="">All Skills</option>
+                    {% for s in skills %}
+                        <option value="{{ s }}" {% if filters.skill == s %}selected{% endif %}>{{ s }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold">City</label>
+                <select name="city" class="form-select form-select-sm">
+                    <option value="">All Cities</option>
+                    {% for c in cities %}
+                        <option value="{{ c }}" {% if filters.city == c %}selected{% endif %}>{{ c }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold">Status</label>
+                <select name="status" class="form-select form-select-sm">
+                    <option value="">All</option>
+                    <option value="active" {% if filters.status == 'active' %}selected{% endif %}>Active</option>
+                    <option value="inactive" {% if filters.status == 'inactive' %}selected{% endif %}>Inactive</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold">Availability</label>
+                <select name="availability" class="form-select form-select-sm">
+                    <option value="">All</option>
+                    <option value="available" {% if filters.availability == 'available' %}selected{% endif %}>Available</option>
+                    <option value="unavailable" {% if filters.availability == 'unavailable' %}selected{% endif %}>Unavailable</option>
+                    <option value="on_leave" {% if filters.availability == 'on_leave' %}selected{% endif %}>On Leave</option>
+                </select>
+            </div>
+            <div class="col-md-1 d-flex gap-1">
+                <button type="submit" class="btn btn-primary btn-sm w-100"><i class="fas fa-search"></i></button>
+                <a href="{{ url_for('admin.list_workers') }}" class="btn btn-outline-secondary btn-sm"><i class="fas fa-times"></i></a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Table -->
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Worker ID</th>
+                        <th>Name</th>
+                        <th>Phone</th>
+                        <th>City</th>
+                        <th>Skills</th>
+                        <th>Status</th>
+                        <th>Availability</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for worker in workers %}
+                    <tr>
+                        <td><code class="text-primary fw-bold">{{ worker.worker_id or 'N/A' }}</code></td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                {% if worker.profile_picture %}
+                                    {% set pic_path = worker.profile_picture if worker.profile_picture.startswith('uploads/') else 'uploads/profiles/' + worker.profile_picture %}
+                                    <img src="{{ url_for('static', filename=pic_path) }}" class="rounded-circle" width="36" height="36" style="object-fit:cover;">
+                                {% else %}
+                                    <div class="rounded-circle bg-warning text-dark d-flex align-items-center justify-content-center fw-bold" style="width:36px;height:36px;font-size:.85rem;">
+                                        {{ (worker.full_name or 'W')[0].upper() }}
+                                    </div>
+                                {% endif %}
+                                <span class="fw-semibold">{{ worker.full_name }}</span>
+                            </div>
+                        </td>
+                        <td>{{ worker.phone }}</td>
+                        <td>{{ worker.city or '—' }}</td>
+                        <td>
+                            {% for skill in (worker.skills or [])[:3] %}
+                                <span class="badge bg-info text-dark me-1">{{ skill }}</span>
+                            {% endfor %}
+                            {% if (worker.skills or [])|length > 3 %}
+                                <span class="badge bg-secondary">+{{ (worker.skills|length) - 3 }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="badge bg-{{ status_badge_class(worker.status) }}">{{ worker.status|title }}</span>
+                        </td>
+                        <td>
+                            <span class="badge bg-{{ status_badge_class(worker.availability) }}">{{ (worker.availability or 'unknown')|replace('_',' ')|title }}</span>
+                        </td>
+                        <td class="text-center">
+                            <a href="{{ url_for('admin.worker_detail', worker_id=worker._id|string) }}" class="btn btn-sm btn-outline-primary me-1" title="View">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            <a href="{{ url_for('admin.edit_worker', worker_id=worker._id|string) }}" class="btn btn-sm btn-outline-warning me-1" title="Edit">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <form method="POST" action="{{ url_for('admin.edit_worker', worker_id=worker._id|string) }}" class="d-inline"
+                                  onsubmit="return confirm('Toggle status for {{ worker.full_name }}?')">
+                                <input type="hidden" name="status" value="{{ 'inactive' if worker.status == 'active' else 'active' }}">
+                                <input type="hidden" name="_toggle_only" value="1">
+                                <button type="submit" class="btn btn-sm btn-{{ 'outline-danger' if worker.status == 'active' else 'outline-success' }}" title="{{ 'Deactivate' if worker.status == 'active' else 'Activate' }}">
+                                    <i class="fas fa-{{ 'ban' if worker.status == 'active' else 'check' }}"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="8" class="text-center py-5 text-muted">
+                            <i class="fas fa-users fa-2x mb-2 d-block opacity-25"></i>
+                            No workers found. <a href="{{ url_for('admin.add_worker') }}">Add the first one</a>.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Pagination -->
+{% if filters.total_pages > 1 %}
+<nav class="mt-4">
+    <ul class="pagination justify-content-center">
+        <li class="page-item {% if filters.page <= 1 %}disabled{% endif %}">
+            <a class="page-link" href="{{ url_for('admin.list_workers', page=filters.page-1, q=filters.q, skill=filters.skill, city=filters.city, status=filters.status, availability=filters.availability) }}">
+                <i class="fas fa-chevron-left"></i>
+            </a>
+        </li>
+        {% for p in range(1, filters.total_pages + 1) %}
+            {% if p == filters.page or p == 1 or p == filters.total_pages or (p >= filters.page - 2 and p <= filters.page + 2) %}
+            <li class="page-item {% if p == filters.page %}active{% endif %}">
+                <a class="page-link" href="{{ url_for('admin.list_workers', page=p, q=filters.q, skill=filters.skill, city=filters.city, status=filters.status, availability=filters.availability) }}">{{ p }}</a>
+            </li>
+            {% elif p == filters.page - 3 or p == filters.page + 3 %}
+            <li class="page-item disabled"><span class="page-link">…</span></li>
+            {% endif %}
+        {% endfor %}
+        <li class="page-item {% if filters.page >= filters.total_pages %}disabled{% endif %}">
+            <a class="page-link" href="{{ url_for('admin.list_workers', page=filters.page+1, q=filters.q, skill=filters.skill, city=filters.city, status=filters.status, availability=filters.availability) }}">
+                <i class="fas fa-chevron-right"></i>
+            </a>
+        </li>
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

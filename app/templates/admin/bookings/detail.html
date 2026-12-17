@@ -1,0 +1,75 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Booking Detail — Catering Guys Connect{% endblock %}
+{% block page_title %}Booking Detail{% endblock %}
+
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="fw-bold mb-0">Booking #{{ booking._id|string }}</h3>
+    <a href="{{ url_for('bookings.list_bookings') }}" class="btn btn-outline-secondary btn-sm">
+        <i class="fas fa-arrow-left me-1"></i> Back to Bookings
+    </a>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-dark text-white fw-semibold">Booking &amp; Worker Info</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-4 text-muted">Worker</dt>
+                    <dd class="col-8 fw-semibold">{{ worker.full_name or '—' }} (<code>{{ worker.worker_id or '—' }}</code>)</dd>
+                    <dt class="col-4 text-muted">Phone</dt>
+                    <dd class="col-8">{{ worker.phone or '—' }}</dd>
+                    <dt class="col-4 text-muted">Status</dt>
+                    <dd class="col-8"><span class="badge bg-{{ status_badge_class(booking.status) }}">{{ booking.status|title }}</span></dd>
+                    <dt class="col-4 text-muted">Wave</dt>
+                    <dd class="col-8">Wave {{ booking.wave or 1 }}</dd>
+                    <dt class="col-4 text-muted">Invited At</dt>
+                    <dd class="col-8">{{ booking.invited_at | format_datetime or '—' }}</dd>
+                    <dt class="col-4 text-muted">Confirmed At</dt>
+                    <dd class="col-8">{{ booking.confirmed_at | format_datetime or '—' }}</dd>
+                    {% if booking.rejection_reason %}
+                    <dt class="col-4 text-muted">Rejection Reason</dt>
+                    <dd class="col-8 text-danger">{{ booking.rejection_reason }}</dd>
+                    {% endif %}
+                    {% if booking.withdrawal_reason %}
+                    <dt class="col-4 text-muted">Withdrawal Reason</dt>
+                    <dd class="col-8 text-danger">{{ booking.withdrawal_reason }}</dd>
+                    {% endif %}
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-dark text-white fw-semibold">Event &amp; Attendance</div>
+            <div class="card-body">
+                <dl class="row mb-3">
+                    <dt class="col-4 text-muted">Event</dt>
+                    <dd class="col-8 fw-semibold">{{ event.name or '—' }}</dd>
+                    <dt class="col-4 text-muted">Date</dt>
+                    <dd class="col-8">{{ event.date or '—' }}</dd>
+                    <dt class="col-4 text-muted">Location</dt>
+                    <dd class="col-8">{{ event.location or '—' }}</dd>
+                    <dt class="col-4 text-muted">Attendance</dt>
+                    <dd class="col-8">
+                        {% if attendance %}
+                        <span class="badge bg-{{ status_badge_class(attendance.status) }}">{{ attendance.status|title }}</span>
+                        ({{ attendance.hours_worked or 0 }}h)
+                        {% else %}Not recorded{% endif %}
+                    </dd>
+                </dl>
+                {% if booking.status in ['invited', 'confirmed'] %}
+                <form method="POST" action="{{ url_for('bookings.cancel_booking', booking_id=booking._id|string) }}"
+                      onsubmit="return confirm('Cancel this booking?')">
+                    <button type="submit" class="btn btn-danger btn-sm">
+                        <i class="fas fa-ban me-1"></i> Cancel Booking &amp; Find Replacement
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,8 +1,193 @@
-{% extends 'base.html' %}
-{% block title %}Worker Dashboard — Catering Guys Connect{% endblock %}
-{% block content %}
-<div class="container py-4">
-    <h2>Worker Dashboard</h2>
-    <p class="text-muted">Full worker dashboard coming soon.</p>
+{% extends 'worker/base.html' %}
+
+{% block title %}Available Catering Events — Catering Guys Connect{% endblock %}
+
+{% block worker_content %}
+<!-- Hero / Search Filter Header (Zomato-inspired) -->
+<div class="card border-0 shadow-sm mb-4 worker-hero-card text-white">
+    <div class="card-body p-4">
+        <div class="row align-items-center g-3">
+            <div class="col-lg-6">
+                <span class="badge bg-warning text-dark mb-2">Welcome, {{ worker.full_name if worker else current_user.full_name }}</span>
+                <h2 class="fw-bold mb-1">Find &amp; Accept Catering Events</h2>
+                <p class="mb-0 small opacity-75">Browse open events near you, check pay &amp; slots, and respond in one tap.</p>
+            </div>
+            <div class="col-lg-6">
+                <form method="GET" action="{{ url_for('workers.dashboard') }}" class="row g-2">
+                    <div class="col-sm-6">
+                        <div class="input-group">
+                            <span class="input-group-text bg-white border-0"><i class="fas fa-search text-muted"></i></span>
+                            <input type="text" name="q" class="form-control border-0" placeholder="Search event or area…" value="{{ q }}">
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <select name="location" class="form-select border-0">
+                            <option value="">All Locations</option>
+                            {% for loc in locations %}
+                            <option value="{{ loc }}" {% if location_filter == loc %}selected{% endif %}>{{ loc }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-sm-2 d-grid">
+                        <button type="submit" class="btn btn-warning fw-bold">Go</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
 </div>
+
+<!-- Quick Summary Pills -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <a href="{{ url_for('workers.accepted_events') }}" class="text-decoration-none">
+            <div class="card border-0 shadow-sm p-3 text-center h-100">
+                <div class="fs-4 fw-bold text-success">{{ stats.accepted_count }}</div>
+                <div class="small text-muted">My Accepted Events</div>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-md-3">
+        <a href="{{ url_for('workers.accepted_events') }}" class="text-decoration-none">
+            <div class="card border-0 shadow-sm p-3 text-center h-100">
+                <div class="fs-4 fw-bold text-primary">{{ stats.completed_jobs }}</div>
+                <div class="small text-muted">Completed Events</div>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm p-3 text-center h-100">
+            <div class="fs-4 fw-bold text-warning">{{ stats.total_earnings | format_currency }}</div>
+            <div class="small text-muted">Total Earnings</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <a href="{{ url_for('workers.notifications') }}" class="text-decoration-none">
+            <div class="card border-0 shadow-sm p-3 text-center h-100">
+                <div class="fs-4 fw-bold text-info">{{ stats.unread_notifications }}</div>
+                <div class="small text-muted">New Alerts</div>
+            </div>
+        </a>
+    </div>
+</div>
+
+<!-- Available Events Feed -->
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="fw-bold mb-0">
+        Available Catering Events
+        <span class="badge bg-dark ms-1">{{ available_events|length }}</span>
+    </h4>
+    {% if q or location_filter %}
+    <a href="{{ url_for('workers.dashboard') }}" class="btn btn-sm btn-outline-secondary">Clear Filters</a>
+    {% endif %}
+</div>
+
+{% if available_events %}
+<div class="row g-4">
+    {% for ev in available_events %}
+    {% set req = ev.workers_required or 1 %}
+    {% set acc = ev.accepted_count or 0 %}
+    {% set is_full = (ev.status == 'fully_booked') or (acc >= req) %}
+    {% set pct = ((acc / req) * 100) | round | int if req > 0 else 0 %}
+    <div class="col-md-6 col-lg-4">
+        <div class="card border-0 shadow-sm h-100 event-feed-card overflow-hidden">
+            <!-- Event Image Banner -->
+            <div class="position-relative">
+                {% if ev.image %}
+                <img src="{{ url_for('static', filename=ev.image) }}" alt="{{ ev.name }}" class="event-card-img w-100">
+                {% else %}
+                <div class="event-card-placeholder d-flex flex-column align-items-center justify-content-center text-white">
+                    <i class="fas fa-utensils fa-2x mb-1 opacity-75"></i>
+                    <span class="small fw-semibold opacity-75">Catering Event</span>
+                </div>
+                {% endif %}
+                <span class="badge bg-{{ status_badge_class(ev.status) }} position-absolute top-0 end-0 m-2 shadow-sm">
+                    {{ (ev.status or 'published')|replace('_',' ')|title }}
+                </span>
+                <span class="badge bg-dark bg-opacity-75 text-warning position-absolute bottom-0 start-0 m-2 fs-6">
+                    {{ ev.salary_per_worker | format_currency }} / shift
+                </span>
+            </div>
+
+            <div class="card-body d-flex flex-column">
+                <h5 class="fw-bold mb-1">{{ ev.name }}</h5>
+                <p class="small text-muted mb-2 flex-grow-0">
+                    {{ (ev.description or ev.additional_instructions or 'Catering staff required for event service.')[:95] }}
+                </p>
+
+                <ul class="list-unstyled small text-muted mb-3">
+                    <li class="mb-1">
+                        <i class="fas fa-map-marker-alt text-danger me-2"></i>{{ ev.location }}
+                        {% if ev.maps_link %}
+                        <a href="{{ ev.maps_link }}" target="_blank" rel="noopener" class="ms-1 text-primary text-decoration-none">(Map)</a>
+                        {% endif %}
+                    </li>
+                    <li class="mb-1">
+                        <i class="fas fa-calendar-day text-primary me-2"></i>{{ ev.date }}
+                    </li>
+                    <li>
+                        <i class="fas fa-clock text-warning me-2"></i>
+                        {% if ev.start_time %}{{ ev.start_time }}{% if ev.end_time %} – {{ ev.end_time }}{% endif %}{% else %}Flexible shift{% endif %}
+                    </li>
+                </ul>
+
+                <!-- Slots Progress -->
+                <div class="mt-auto mb-3">
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span class="fw-semibold">Workers Accepted</span>
+                        <span class="fw-bold text-{{ 'danger' if is_full else 'success' }}">{{ acc }}/{{ req }}</span>
+                    </div>
+                    <div class="progress" style="height:7px;">
+                        <div class="progress-bar bg-{{ 'danger' if is_full else 'success' }}" style="width: {{ [pct, 100]|min }}%;"></div>
+                    </div>
+                </div>
+
+                <!-- Accept / Reject Buttons -->
+                <div class="d-flex gap-2">
+                    <form method="POST" action="{{ url_for('workers.accept_event', event_id=ev._id|string) }}" class="flex-grow-1">
+                        <button type="submit" class="btn btn-{{ 'secondary' if is_full else 'success' }} w-100 fw-semibold" {% if is_full %}disabled{% endif %}>
+                            <i class="fas fa-check me-1"></i> {{ 'Fully Booked' if is_full else 'Accept' }}
+                        </button>
+                    </form>
+                    <button type="button" class="btn btn-outline-danger flex-grow-1 fw-semibold"
+                            data-bs-toggle="modal" data-bs-target="#rejectEvModal{{ ev._id|string }}">
+                        <i class="fas fa-times me-1"></i> Reject
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reject Modal -->
+    <div class="modal fade" id="rejectEvModal{{ ev._id|string }}" tabindex="-1">
+        <div class="modal-dialog">
+            <form method="POST" action="{{ url_for('workers.reject_event', event_id=ev._id|string) }}" class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Reject Event</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="small text-muted">Confirm rejecting <strong>{{ ev.name }}</strong>? It will move to your Rejected Events list.</p>
+                    <label class="form-label small fw-semibold">Reason (optional)</label>
+                    <textarea name="reason" class="form-control" rows="2" placeholder="Schedule conflict, too far, etc."></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-danger btn-sm">Confirm Reject</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card border-0 shadow-sm text-center py-5">
+    <div class="card-body">
+        <i class="fas fa-calendar-check fa-3x text-muted opacity-25 mb-3"></i>
+        <h5 class="fw-bold">No New Events Available</h5>
+        <p class="text-muted mb-3">Check back later or review your accepted events.</p>
+        <a href="{{ url_for('workers.accepted_events') }}" class="btn btn-warning fw-semibold">View My Accepted Events</a>
+    </div>
+</div>
+{% endif %}
 {% endblock %}

@@ -1,0 +1,157 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Events — Catering Guys Connect{% endblock %}
+{% block page_title %}Manage Events{% endblock %}
+
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-1"><i class="fas fa-calendar-alt me-2 text-warning"></i>Catering Events</h3>
+        <p class="text-muted mb-0">{{ events|length }} event{{ 's' if events|length != 1 else '' }} listed</p>
+    </div>
+    <a href="{{ url_for('events.create_event') }}" class="btn btn-warning fw-semibold">
+        <i class="fas fa-plus me-1"></i> Create Event
+    </a>
+</div>
+
+<!-- Filters -->
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form method="GET" action="{{ url_for('events.list_events') }}" class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">Status</label>
+                <select name="status" class="form-select form-select-sm">
+                    <option value="">All Statuses</option>
+                    {% for s in ['draft','published','partially_filled','fully_booked','ongoing','completed','cancelled'] %}
+                    <option value="{{ s }}" {% if filters.status == s %}selected{% endif %}>{{ s|replace('_',' ')|title }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">Date From</label>
+                <input type="date" name="date_from" class="form-control form-control-sm" value="{{ filters.date_from or '' }}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">Date To</label>
+                <input type="date" name="date_to" class="form-control form-control-sm" value="{{ filters.date_to or '' }}">
+            </div>
+            <div class="col-md-3 d-flex gap-1">
+                <button type="submit" class="btn btn-primary btn-sm flex-grow-1"><i class="fas fa-search me-1"></i>Filter</button>
+                <a href="{{ url_for('events.list_events') }}" class="btn btn-outline-secondary btn-sm"><i class="fas fa-times"></i></a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Table -->
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Event</th>
+                        <th>Date &amp; Time</th>
+                        <th>Location</th>
+                        <th>Pay</th>
+                        <th style="width:160px;">Accepted Progress</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for event in events %}
+                    {% set req = event.workers_required or 1 %}
+                    {% set acc = event.confirmed_workers or 0 %}
+                    {% set pct = ((acc / req) * 100) | round | int if req > 0 else 0 %}
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                {% if event.image %}
+                                <img src="{{ url_for('static', filename=event.image) }}" class="rounded" width="44" height="44" style="object-fit:cover;">
+                                {% else %}
+                                <div class="rounded bg-warning bg-opacity-25 text-dark d-flex align-items-center justify-content-center" style="width:44px;height:44px;">
+                                    <i class="fas fa-utensils"></i>
+                                </div>
+                                {% endif %}
+                                <div>
+                                    <a href="{{ url_for('events.event_detail', event_id=event._id|string) }}" class="fw-semibold text-decoration-none">
+                                        {{ event.name }}
+                                    </a>
+                                    <div class="small text-muted"><code>{{ event.event_id }}</code></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="small">
+                            {{ event.date or '—' }}<br>
+                            <span class="text-muted">{{ event.start_time or '' }}{% if event.end_time %} – {{ event.end_time }}{% endif %}</span>
+                        </td>
+                        <td>{{ event.location or '—' }}</td>
+                        <td class="fw-semibold text-success">{{ event.salary_per_worker | format_currency }}</td>
+                        <td>
+                            <div class="d-flex justify-content-between small mb-1">
+                                <span><strong>{{ acc }}/{{ req }}</strong> accepted</span>
+                                <span class="text-danger">{{ event.rejected_count or 0 }} rej</span>
+                            </div>
+                            <div class="progress" style="height:6px;">
+                                <div class="progress-bar bg-{{ 'success' if acc >= req else 'warning' }}" style="width: {{ [pct, 100]|min }}%;"></div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge bg-{{ status_badge_class(event.status) }}">{{ (event.status or 'draft')|replace('_',' ')|title }}</span>
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a href="{{ url_for('events.event_detail', event_id=event._id|string) }}" class="btn btn-sm btn-outline-primary me-1" title="Manage Responses">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            <a href="{{ url_for('events.edit_event', event_id=event._id|string) }}" class="btn btn-sm btn-outline-warning me-1" title="Edit">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            {% if event.status == 'draft' %}
+                            <form method="POST" action="{{ url_for('events.publish_event', event_id=event._id|string) }}" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-success me-1" title="Publish">
+                                    <i class="fas fa-paper-plane"></i>
+                                </button>
+                            </form>
+                            {% elif event.status not in ['cancelled','completed'] %}
+                            <form method="POST" action="{{ url_for('events.cancel_event', event_id=event._id|string) }}" class="d-inline"
+                                  onsubmit="return confirm('Cancel this event?')">
+                                <button type="submit" class="btn btn-sm btn-outline-danger me-1" title="Cancel">
+                                    <i class="fas fa-ban"></i>
+                                </button>
+                            </form>
+                            {% endif %}
+                            <form method="POST" action="{{ url_for('events.delete_event', event_id=event._id|string) }}" class="d-inline"
+                                  onsubmit="return confirm('Permanently delete this event?')">
+                                <button type="submit" class="btn btn-sm btn-outline-secondary" title="Delete">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center py-5 text-muted">
+                            <i class="fas fa-calendar-times fa-2x mb-2 d-block opacity-25"></i>
+                            No events found. <a href="{{ url_for('events.create_event') }}">Create one</a>.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% if total_pages and total_pages > 1 %}
+<nav class="mt-4">
+    <ul class="pagination justify-content-center">
+        {% for p in range(1, total_pages + 1) %}
+        <li class="page-item {% if p == page %}active{% endif %}">
+            <a class="page-link" href="{{ url_for('events.list_events', page=p, status=filters.status, date_from=filters.date_from, date_to=filters.date_to) }}">{{ p }}</a>
+        </li>
+        {% endfor %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block title %}404 — Page Not Found | Catering Guys Connect{% endblock %}
+
+{% block extra_css %}
+<style>
+  .error-page {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2rem;
+  }
+  .error-code {
+    font-size: clamp(6rem, 20vw, 12rem);
+    font-weight: 900;
+    background: linear-gradient(135deg, #FF6B35, #f39c12);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.85; transform: scale(0.98); }
+  }
+  .error-emoji { font-size: 4rem; margin-bottom: 1rem; animation: bounce 2s infinite; }
+  @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+  .error-title { font-size: 2rem; font-weight: 700; color: white; margin-bottom: 1rem; }
+  .error-desc { color: rgba(255,255,255,0.65); font-size: 1.1rem; max-width: 480px; margin: 0 auto 2rem; line-height: 1.7; }
+  .error-btn {
+    background: linear-gradient(135deg, #FF6B35, #f39c12);
+    color: white; border: none; padding: 0.9rem 2.5rem;
+    border-radius: 50px; font-weight: 600; font-size: 1.05rem;
+    text-decoration: none; display: inline-block; margin: 0.5rem;
+    transition: transform .2s, box-shadow .2s;
+  }
+  .error-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(255,107,53,.4); color: white; }
+  .error-btn-outline {
+    background: transparent; border: 2px solid rgba(255,255,255,0.4);
+    color: white; padding: 0.9rem 2.5rem; border-radius: 50px;
+    font-weight: 600; font-size: 1.05rem; text-decoration: none;
+    display: inline-block; margin: 0.5rem; transition: all .3s;
+  }
+  .error-btn-outline:hover { background: rgba(255,255,255,0.1); color: white; transform: translateY(-2px); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="error-page">
+  <div>
+    <div class="error-emoji">🍽️</div>
+    <div class="error-code">404</div>
+    <div class="error-title">Oops! Page Not Found</div>
+    <p class="error-desc">
+      The page you're looking for seems to have wandered off the menu.
+      It might have been moved, deleted, or perhaps never existed.
+    </p>
+    <div>
+      <a href="{{ url_for('main.index') }}" class="error-btn">
+        <i class="fas fa-home me-2"></i>Go Home
+      </a>
+      <a href="javascript:history.back()" class="error-btn-outline">
+        <i class="fas fa-arrow-left me-2"></i>Go Back
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

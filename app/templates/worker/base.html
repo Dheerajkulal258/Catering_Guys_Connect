@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block extra_css %}
+<link href="{{ url_for('static', filename='css/worker.css') }}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top shadow-sm">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="{{ url_for('workers.dashboard') }}">
+            <i class="fas fa-utensils text-warning me-2"></i>Catering Guys <span class="text-warning">Connect</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#workerNavbar">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="workerNavbar">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link {% if request.endpoint == 'workers.dashboard' %}active text-warning fw-semibold{% endif %}"
+                       href="{{ url_for('workers.dashboard') }}">
+                        <i class="fas fa-home me-1"></i> Home
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.endpoint == 'workers.accepted_events' %}active text-warning fw-semibold{% endif %}"
+                       href="{{ url_for('workers.accepted_events') }}">
+                        <i class="fas fa-check-circle me-1"></i> My Accepted Events
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.endpoint == 'workers.rejected_events' %}active text-warning fw-semibold{% endif %}"
+                       href="{{ url_for('workers.rejected_events') }}">
+                        <i class="fas fa-times-circle me-1"></i> My Rejected Events
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.endpoint == 'workers.notifications' %}active text-warning fw-semibold{% endif %}"
+                       href="{{ url_for('workers.notifications') }}">
+                        <i class="fas fa-bell me-1"></i> Notifications
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.endpoint == 'workers.profile' %}active text-warning fw-semibold{% endif %}"
+                       href="{{ url_for('workers.profile') }}">
+                        <i class="fas fa-user me-1"></i> My Profile
+                    </a>
+                </li>
+            </ul>
+            <div class="d-flex align-items-center gap-2">
+                <div class="dropdown">
+                    <button class="btn btn-outline-warning btn-sm dropdown-toggle" data-bs-toggle="dropdown">
+                        <i class="fas fa-user-circle me-1"></i>
+                        {{ current_user.full_name if current_user.full_name is defined else 'Worker' }}
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow">
+                        <li><a class="dropdown-item" href="{{ url_for('workers.profile') }}"><i class="fas fa-id-card me-2"></i>My Profile</a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('workers.attendance') }}"><i class="fas fa-qrcode me-2"></i>QR Attendance</a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('worker_auth.change_password') }}"><i class="fas fa-key me-2"></i>Change Password</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item text-danger" href="{{ url_for('worker_auth.logout') }}"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<main class="container py-4">
+    {% block worker_content %}{% endblock %}
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+window.WORKER_ID = "{{ current_user.id if current_user.is_authenticated else '' }}";
+</script>
+<script src="{{ url_for('static', filename='js/worker.js') }}"></script>
+{% block worker_js %}{% endblock %}
+{% endblock %}

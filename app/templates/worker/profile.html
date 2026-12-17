@@ -1,0 +1,101 @@
+{% extends 'worker/base.html' %}
+
+{% block title %}My Profile — Catering Guys Connect{% endblock %}
+
+{% block worker_content %}
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <div class="card shadow-sm">
+            <div class="card-header bg-dark text-white fw-semibold d-flex justify-content-between align-items-center">
+                <span><i class="fas fa-id-card me-2 text-warning"></i>Worker Profile ({{ worker.worker_id }})</span>
+                <a href="{{ url_for('worker_auth.change_password') }}" class="btn btn-sm btn-outline-warning">
+                    <i class="fas fa-key me-1"></i> Change Password
+                </a>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('workers.profile') }}" enctype="multipart/form-data" class="row g-3">
+                    <div class="col-12 d-flex align-items-center gap-3 pb-2 border-bottom">
+                        {% if worker.profile_picture %}
+                            {% set pic_path = worker.profile_picture if worker.profile_picture.startswith('uploads/') else 'uploads/profiles/' + worker.profile_picture %}
+                            <img src="{{ url_for('static', filename=pic_path) }}" class="rounded-circle border" width="72" height="72" style="object-fit:cover;">
+                        {% else %}
+                            <div class="rounded-circle bg-warning text-dark d-flex align-items-center justify-content-center fw-bold fs-2" style="width:72px;height:72px;">
+                                {{ (worker.full_name or 'W')[0].upper() }}
+                            </div>
+                        {% endif %}
+                        <div>
+                            <label class="form-label fw-semibold mb-1">Update Profile Photo</label>
+                            <input type="file" name="profile_picture" class="form-control form-control-sm" accept="image/*">
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Full Name *</label>
+                        <input type="text" name="full_name" class="form-control" value="{{ worker.full_name }}" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Email</label>
+                        <input type="email" class="form-control" value="{{ worker.email }}" disabled>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Phone Number *</label>
+                        <input type="text" name="phone" class="form-control" value="{{ worker.phone }}" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">WhatsApp Number</label>
+                        <input type="text" name="whatsapp" class="form-control" value="{{ worker.whatsapp or worker.phone }}">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Availability Status</label>
+                        <select name="availability" class="form-select">
+                            <option value="available" {% if worker.availability == 'available' %}selected{% endif %}>Available for Jobs</option>
+                            <option value="unavailable" {% if worker.availability == 'unavailable' %}selected{% endif %}>Unavailable</option>
+                            <option value="on_leave" {% if worker.availability == 'on_leave' %}selected{% endif %}>On Leave</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">City</label>
+                        <input type="text" name="city" class="form-control" value="{{ worker.city or '' }}">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Preferred Work Location</label>
+                        <input type="text" name="preferred_location" class="form-control" value="{{ worker.preferred_location or '' }}">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Daily Salary Expectation (₹)</label>
+                        <input type="number" name="daily_salary_expectation" class="form-control" value="{{ worker.daily_salary_expectation or worker.daily_salary or 0 }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Skills (comma-separated)</label>
+                        <input type="text" name="skills" class="form-control" value="{{ (worker.skills or []) | join(', ') }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Experience</label>
+                        <input type="text" name="experience" class="form-control" value="{{ worker.experience or '' }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Bank Account Number</label>
+                        <input type="text" name="bank_account_number" class="form-control" placeholder="e.g. 123456789012" value="{{ worker.bank_account_number or '' }}">
+                        <div class="form-text">Default account used for Bank Transfer salary payouts.</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">UPI ID</label>
+                        <input type="text" name="upi_id" class="form-control" placeholder="e.g. name@okaxis" value="{{ worker.upi_id or '' }}">
+                        <div class="form-text">Default UPI ID used for UPI salary payouts.</div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">Address</label>
+                        <textarea name="address" class="form-control" rows="2">{{ worker.address or '' }}</textarea>
+                    </div>
+                    <div class="col-12 d-flex justify-content-end gap-2">
+                        <a href="{{ url_for('workers.dashboard') }}" class="btn btn-outline-secondary">Back</a>
+                        <button type="submit" class="btn btn-warning px-4 fw-semibold">
+                            <i class="fas fa-save me-1"></i> Save Profile
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

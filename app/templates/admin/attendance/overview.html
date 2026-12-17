@@ -1,0 +1,58 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Attendance Overview — Catering Guys Connect{% endblock %}
+{% block page_title %}Attendance Management{% endblock %}
+
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-1"><i class="fas fa-user-clock me-2 text-primary"></i>Event Attendance</h3>
+        <p class="text-muted mb-0">Select an event to review QR check-ins or apply manual overrides.</p>
+    </div>
+    <a href="{{ url_for('reports.attendance_excel') }}" class="btn btn-outline-success btn-sm">
+        <i class="fas fa-file-excel me-1"></i> Export All Attendance
+    </a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Event</th>
+                        <th>Date</th>
+                        <th>Location</th>
+                        <th class="text-center">Confirmed Staff</th>
+                        <th class="text-center">Present</th>
+                        <th>Status</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in event_rows %}
+                    <tr>
+                        <td>
+                            <div class="fw-semibold">{{ row.event.name }}</div>
+                            <small class="text-muted"><code>{{ row.event.event_id }}</code></small>
+                        </td>
+                        <td>{{ row.event.date }}</td>
+                        <td>{{ row.event.location }}</td>
+                        <td class="text-center"><span class="badge bg-primary">{{ row.confirmed_count }}</span></td>
+                        <td class="text-center"><span class="badge bg-success">{{ row.present_count }}</span></td>
+                        <td><span class="badge bg-{{ status_badge_class(row.event.status) }}">{{ (row.event.status or '')|replace('_',' ')|title }}</span></td>
+                        <td class="text-end">
+                            <a href="{{ url_for('attendance.admin_event_attendance', event_id=row.event._id|string) }}" class="btn btn-sm btn-primary">
+                                <i class="fas fa-clipboard-list me-1"></i> View / Override
+                            </a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="7" class="text-center text-muted py-4">No active events found.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Create Event — Catering Guys Connect{% endblock %}
+{% block page_title %}Create Event{% endblock %}
+
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-1"><i class="fas fa-calendar-plus me-2 text-warning"></i>Create Catering Event</h3>
+        <p class="text-muted mb-0">Publish an event card so registered workers can view and accept or reject it.</p>
+    </div>
+    <a href="{{ url_for('events.list_events') }}" class="btn btn-outline-secondary btn-sm">
+        <i class="fas fa-arrow-left me-1"></i> Back to Events
+    </a>
+</div>
+
+<form method="POST" action="{{ url_for('events.create_event') }}" enctype="multipart/form-data" class="card shadow-sm">
+    <div class="card-body p-4 row g-3">
+        <div class="col-md-8">
+            <label class="form-label fw-semibold">Event Name <span class="text-danger">*</span></label>
+            <input type="text" name="event_name" class="form-control" placeholder="e.g. Grand Wedding Reception Dinner" required>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label fw-semibold">Event Date <span class="text-danger">*</span></label>
+            <input type="date" name="event_date" class="form-control" required>
+        </div>
+
+        <div class="col-12">
+            <label class="form-label fw-semibold">Event Description</label>
+            <textarea name="description" class="form-control" rows="3" placeholder="Brief summary of catering duties, dress code, meal provided, etc."></textarea>
+        </div>
+
+        <div class="col-md-3">
+            <label class="form-label fw-semibold">Starting Time</label>
+            <input type="time" name="start_time" class="form-control">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label fw-semibold">Ending Time</label>
+            <input type="time" name="end_time" class="form-control">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label fw-semibold">Number of Workers Required <span class="text-danger">*</span></label>
+            <input type="number" name="workers_required" class="form-control" min="1" value="5" required>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label fw-semibold">Payment Per Worker (₹) <span class="text-danger">*</span></label>
+            <input type="number" name="salary_per_worker" class="form-control" step="1" min="0" placeholder="e.g. 1200" required>
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label fw-semibold">Event Location <span class="text-danger">*</span></label>
+            <input type="text" name="event_location" class="form-control" placeholder="e.g. Palace Grounds, Bangalore" required>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label fw-semibold">Google Maps Location Link <span class="text-muted small">(optional)</span></label>
+            <input type="url" name="maps_link" class="form-control" placeholder="https://maps.google.com/?q=...">
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label fw-semibold">Event Image <span class="text-muted small">(optional)</span></label>
+            <input type="file" name="event_image" class="form-control" accept="image/*">
+            <div class="form-text">Displayed on the Zomato-style worker event card.</div>
+        </div>
+
+        <div class="col-12 d-flex justify-content-end gap-2 pt-3 border-top">
+            <a href="{{ url_for('events.list_events') }}" class="btn btn-outline-secondary px-4">Cancel</a>
+            <button type="submit" name="action" value="draft" class="btn btn-outline-primary px-4">
+                <i class="fas fa-save me-1"></i> Save as Draft
+            </button>
+            <button type="submit" name="action" value="publish" class="btn btn-warning px-5 fw-bold">
+                <i class="fas fa-paper-plane me-1"></i> Publish Event
+            </button>
+        </div>
+    </div>
+</form>
+{% endblock %}

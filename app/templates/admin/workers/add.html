@@ -1,0 +1,147 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Add Worker — Catering Guys Connect{% endblock %}
+
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-1"><i class="fas fa-user-plus me-2 text-warning"></i>Add New Worker</h2>
+        <p class="text-muted mb-0">Fill in the details below to register a new worker.</p>
+    </div>
+    <a href="{{ url_for('admin.list_workers') }}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left me-1"></i> Back
+    </a>
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    {% endfor %}
+{% endwith %}
+
+<form method="POST" action="{{ url_for('admin.add_worker') }}" class="row g-4">
+    <!-- Personal Information -->
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-header bg-dark text-white fw-semibold">
+                <i class="fas fa-id-card me-2"></i>Personal Information
+            </div>
+            <div class="card-body row g-3">
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Full Name <span class="text-danger">*</span></label>
+                    <input type="text" name="full_name" class="form-control" placeholder="e.g. Ravi Kumar" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Email Address <span class="text-danger">*</span></label>
+                    <input type="email" name="email" class="form-control" placeholder="worker@example.com" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Phone <span class="text-danger">*</span></label>
+                    <input type="text" name="phone" class="form-control" placeholder="+91 98765 43210" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">WhatsApp Number</label>
+                    <input type="text" name="whatsapp" class="form-control" placeholder="Same as phone if blank">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">City <span class="text-danger">*</span></label>
+                    <input type="text" name="city" class="form-control" placeholder="e.g. Mumbai" required>
+                </div>
+                <div class="col-12">
+                    <label class="form-label fw-semibold">Full Address</label>
+                    <textarea name="address" class="form-control" rows="2" placeholder="Street, area, landmark…"></textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Work Details -->
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-header bg-dark text-white fw-semibold">
+                <i class="fas fa-briefcase me-2"></i>Work Details
+            </div>
+            <div class="card-body row g-3">
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Skills <span class="text-muted small">(comma-separated)</span></label>
+                    <input type="text" name="skills" class="form-control" placeholder="Waiter, Cook, Bartender, Cleaner">
+                    <div class="form-text">Enter multiple skills separated by commas.</div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Experience</label>
+                    <input type="text" name="experience" class="form-control" placeholder="e.g. 2 years, 6 months">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Daily Salary (₹)</label>
+                    <input type="number" name="daily_salary" class="form-control" step="0.01" min="0" placeholder="800">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Hourly Salary (₹)</label>
+                    <input type="number" name="hourly_salary" class="form-control" step="0.01" min="0" placeholder="100">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Salary Type</label>
+                    <select name="salary_type" class="form-select">
+                        <option value="daily">Daily</option>
+                        <option value="hourly">Hourly</option>
+                        <option value="fixed">Fixed</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Min. Experience (years)</label>
+                    <input type="number" name="min_experience" class="form-control" step="0.5" min="0" placeholder="0">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Bank Account Number</label>
+                    <input type="text" name="bank_account_number" class="form-control" placeholder="e.g. 123456789012">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">UPI ID</label>
+                    <input type="text" name="upi_id" class="form-control" placeholder="e.g. name@okaxis">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Account Setup -->
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-header bg-dark text-white fw-semibold">
+                <i class="fas fa-cog me-2"></i>Account Settings
+            </div>
+            <div class="card-body row g-3">
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Status</label>
+                    <select name="status" class="form-select">
+                        <option value="active" selected>Active</option>
+                        <option value="inactive">Inactive</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Availability</label>
+                    <select name="availability" class="form-select">
+                        <option value="available" selected>Available</option>
+                        <option value="unavailable">Unavailable</option>
+                        <option value="on_leave">On Leave</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Initial Password</label>
+                    <input type="text" name="password" class="form-control" value="Worker@123" placeholder="Worker@123">
+                    <div class="form-text">Worker will use this to log in.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 d-flex gap-2 justify-content-end">
+        <a href="{{ url_for('admin.list_workers') }}" class="btn btn-outline-secondary px-4">Cancel</a>
+        <button type="submit" class="btn btn-warning px-5 fw-semibold">
+            <i class="fas fa-save me-1"></i> Add Worker
+        </button>
+    </div>
+</form>
+{% endblock %}

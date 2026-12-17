@@ -1,0 +1,152 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Reports &amp; Analytics — Catering Guys Connect{% endblock %}
+{% block page_title %}Reports &amp; Exports{% endblock %}
+
+{% block admin_content %}
+<div class="mb-4">
+    <h3 class="fw-bold mb-1"><i class="fas fa-chart-line me-2 text-primary"></i>Reports &amp; Exports</h3>
+    <p class="text-muted mb-0">Download formatted Excel spreadsheets and PDF reports for workforce, events, attendance, and payroll.</p>
+</div>
+
+<!-- Summary Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm p-3 text-center">
+            <div class="fs-3 fw-bold text-primary">{{ summary.total_workers }}</div>
+            <div class="small text-muted">Registered Workers ({{ summary.active_workers }} active)</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm p-3 text-center">
+            <div class="fs-3 fw-bold text-warning">{{ summary.total_events }}</div>
+            <div class="small text-muted">Events ({{ summary.completed_events }} completed)</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm p-3 text-center">
+            <div class="fs-3 fw-bold text-info">{{ summary.total_attendance }}</div>
+            <div class="small text-muted">Attendance Logs</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm p-3 text-center">
+            <div class="fs-3 fw-bold text-success">{{ summary.salary_stats.total_paid | format_currency }}</div>
+            <div class="small text-muted">Total Paid Salaries</div>
+        </div>
+    </div>
+</div>
+
+<!-- Download Cards -->
+<div class="row g-4">
+    <!-- Workers Report -->
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-dark text-white fw-semibold">
+                <i class="fas fa-users me-2 text-warning"></i>Workers Directory Report
+            </div>
+            <div class="card-body">
+                <p class="small text-muted">Export complete worker profiles, contact details, skills, rates, and lifetime earnings.</p>
+                <form method="GET" class="row g-2 mb-3">
+                    <div class="col-6">
+                        <select name="status" id="workerStatusFilter" class="form-select form-select-sm">
+                            <option value="">All Statuses</option>
+                            <option value="active">Active Only</option>
+                            <option value="inactive">Inactive Only</option>
+                        </select>
+                    </div>
+                    <div class="col-6">
+                        <input type="text" id="workerCityFilter" class="form-control form-control-sm" placeholder="Filter by City (optional)">
+                    </div>
+                </form>
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-success btn-sm"
+                            onclick="window.location='{{ url_for('reports.workers_excel') }}?status=' + encodeURIComponent(document.getElementById('workerStatusFilter').value) + '&city=' + encodeURIComponent(document.getElementById('workerCityFilter').value)">
+                        <i class="fas fa-file-excel me-1"></i> Download Excel
+                    </button>
+                    <button type="button" class="btn btn-danger btn-sm"
+                            onclick="window.location='{{ url_for('reports.workers_pdf') }}?status=' + encodeURIComponent(document.getElementById('workerStatusFilter').value) + '&city=' + encodeURIComponent(document.getElementById('workerCityFilter').value)">
+                        <i class="fas fa-file-pdf me-1"></i> Download PDF
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Events Report -->
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-dark text-white fw-semibold">
+                <i class="fas fa-calendar-alt me-2 text-info"></i>Catering Events Report
+            </div>
+            <div class="card-body">
+                <p class="small text-muted">Export scheduled and completed catering events with staffing counts and budgets.</p>
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <input type="date" id="evDateFrom" class="form-control form-control-sm" title="Date From">
+                    </div>
+                    <div class="col-6">
+                        <input type="date" id="evDateTo" class="form-control form-control-sm" title="Date To">
+                    </div>
+                </div>
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-success btn-sm"
+                            onclick="window.location='{{ url_for('reports.events_excel') }}?date_from=' + document.getElementById('evDateFrom').value + '&date_to=' + document.getElementById('evDateTo').value">
+                        <i class="fas fa-file-excel me-1"></i> Download Excel
+                    </button>
+                    <button type="button" class="btn btn-danger btn-sm"
+                            onclick="window.location='{{ url_for('reports.events_pdf') }}?date_from=' + document.getElementById('evDateFrom').value + '&date_to=' + document.getElementById('evDateTo').value">
+                        <i class="fas fa-file-pdf me-1"></i> Download PDF
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Salary Report -->
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-dark text-white fw-semibold">
+                <i class="fas fa-wallet me-2 text-success"></i>Salary &amp; Payouts Report
+            </div>
+            <div class="card-body">
+                <p class="small text-muted">Export worker payment ledgers, pending payouts, payment methods, and grand totals.</p>
+                <div class="mb-3">
+                    <select id="salStatusFilter" class="form-select form-select-sm">
+                        <option value="">All Salary Records</option>
+                        <option value="paid">Paid Only</option>
+                        <option value="pending">Pending Only</option>
+                    </select>
+                </div>
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-success btn-sm"
+                            onclick="window.location='{{ url_for('reports.salary_excel') }}?status=' + document.getElementById('salStatusFilter').value">
+                        <i class="fas fa-file-excel me-1"></i> Download Excel
+                    </button>
+                    <button type="button" class="btn btn-danger btn-sm"
+                            onclick="window.location='{{ url_for('reports.salary_pdf') }}?status=' + document.getElementById('salStatusFilter').value">
+                        <i class="fas fa-file-pdf me-1"></i> Download PDF
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Attendance Report -->
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-dark text-white fw-semibold">
+                <i class="fas fa-user-clock me-2 text-primary"></i>Attendance Logs Report
+            </div>
+            <div class="card-body">
+                <p class="small text-muted">Export check-in, check-out timestamps, worked hours, and verification methods.</p>
+                <div class="d-flex gap-2 mt-4">
+                    <a href="{{ url_for('reports.attendance_excel') }}" class="btn btn-success btn-sm">
+                        <i class="fas fa-file-excel me-1"></i> Download Attendance Excel
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

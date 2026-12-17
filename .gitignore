@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Environment variables (contains secrets)
+.env
+
+# Runtime uploads (keep .gitkeep)
+app/static/uploads/profiles/*
+!app/static/uploads/profiles/.gitkeep
+app/static/uploads/events/*
+!app/static/uploads/events/.gitkeep
+app/static/uploads/qr/*
+!app/static/uploads/qr/.gitkeep
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

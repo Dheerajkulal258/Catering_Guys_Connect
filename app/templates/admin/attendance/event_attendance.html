@@ -1,0 +1,79 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Attendance — {{ event.name }}{% endblock %}
+{% block page_title %}Event Attendance{% endblock %}
+
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <div>
+        <h3 class="fw-bold mb-1">{{ event.name }} — Attendance</h3>
+        <p class="text-muted mb-0">{{ event.date }} &bull; {{ event.location }}</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('reports.attendance_excel', event_id=event._id|string) }}" class="btn btn-outline-success btn-sm">
+            <i class="fas fa-file-excel me-1"></i> Export Excel
+        </a>
+        <a href="{{ url_for('events.event_detail', event_id=event._id|string) }}" class="btn btn-outline-secondary btn-sm">
+            <i class="fas fa-arrow-left me-1"></i> Back to Event
+        </a>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Worker</th>
+                        <th>Phone</th>
+                        <th>Check-In</th>
+                        <th>Check-Out</th>
+                        <th>Hours</th>
+                        <th>Status</th>
+                        <th class="text-end">Manual Override</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in attendance_rows %}
+                    <tr>
+                        <td>
+                            <div class="fw-semibold">{{ row.worker.full_name if row.worker else 'Unknown' }}</div>
+                            <small class="text-muted"><code>{{ row.worker.worker_id if row.worker else '' }}</code></small>
+                        </td>
+                        <td>{{ row.worker.phone if row.worker else '—' }}</td>
+                        <td>{{ row.attendance.checkin_time | format_datetime if row.attendance and row.attendance.checkin_time else '—' }}</td>
+                        <td>{{ row.attendance.checkout_time | format_datetime if row.attendance and row.attendance.checkout_time else '—' }}</td>
+                        <td>{{ row.attendance.hours_worked if row.attendance and row.attendance.hours_worked is not none else '—' }}</td>
+                        <td>
+                            {% if row.attendance %}
+                            <span class="badge bg-{{ status_badge_class(row.attendance.status) }}">{{ row.attendance.status|title }}</span>
+                            {% if row.attendance.override_by_admin %}<span class="badge bg-dark ms-1">Override</span>{% endif %}
+                            {% else %}
+                            <span class="badge bg-secondary">Pending</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            {% if row.worker %}
+                            <form method="POST" action="{{ url_for('attendance.admin_override_attendance', event_id=event._id|string, worker_id=row.worker._id|string) }}" class="d-inline">
+                                <input type="hidden" name="action" value="mark_present">
+                                <input type="hidden" name="notes" value="Marked present by admin">
+                                <button type="submit" class="btn btn-sm btn-outline-success me-1">Present</button>
+                            </form>
+                            <form method="POST" action="{{ url_for('attendance.admin_override_attendance', event_id=event._id|string, worker_id=row.worker._id|string) }}" class="d-inline">
+                                <input type="hidden" name="action" value="mark_absent">
+                                <input type="hidden" name="notes" value="Marked absent by admin">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Absent</button>
+                            </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="7" class="text-center text-muted py-4">No confirmed workers for this event yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

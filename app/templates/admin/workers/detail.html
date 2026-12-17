@@ -1,0 +1,213 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}{{ worker.full_name }} — Worker Profile{% endblock %}
+
+{% block admin_content %}
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show">
+            {{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    {% endfor %}
+{% endwith %}
+
+<!-- Header -->
+<div class="d-flex justify-content-between align-items-start mb-4">
+    <div class="d-flex align-items-center gap-3">
+        <div class="rounded-circle bg-warning text-dark d-flex align-items-center justify-content-center fw-bold" style="width:60px;height:60px;font-size:1.5rem;">
+            {{ (worker.full_name or 'W')[0].upper() }}
+        </div>
+        <div>
+            <h2 class="fw-bold mb-0">{{ worker.full_name }}</h2>
+            <p class="text-muted mb-0"><code>{{ worker.worker_id or worker._id }}</code> &bull; {{ worker.city or '—' }}</p>
+        </div>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('admin.edit_worker', worker_id=worker._id|string) }}" class="btn btn-warning btn-sm">
+            <i class="fas fa-edit me-1"></i>Edit
+        </a>
+        <a href="{{ url_for('admin.list_workers') }}" class="btn btn-outline-secondary btn-sm">
+            <i class="fas fa-arrow-left me-1"></i>Back
+        </a>
+    </div>
+</div>
+
+<!-- Stats cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card text-center shadow-sm border-0 bg-success text-white">
+            <div class="card-body py-3">
+                <h3 class="fw-bold mb-0">₹{{ "%.0f"|format(total_earnings) }}</h3>
+                <small>Total Earnings (Paid)</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center shadow-sm border-0 bg-warning text-dark">
+            <div class="card-body py-3">
+                <h3 class="fw-bold mb-0">₹{{ "%.0f"|format(pending_earnings) }}</h3>
+                <small>Pending Earnings</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center shadow-sm border-0 bg-primary text-white">
+            <div class="card-body py-3">
+                <h3 class="fw-bold mb-0">{{ worker.total_events or 0 }}</h3>
+                <small>Total Events</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center shadow-sm border-0 bg-info text-white">
+            <div class="card-body py-3">
+                <h3 class="fw-bold mb-0">{{ worker.total_hours or 0 }}h</h3>
+                <small>Total Hours Worked</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Worker Info Card -->
+    <div class="col-md-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header fw-semibold bg-dark text-white">
+                <i class="fas fa-id-card me-2"></i>Worker Info
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-5 text-muted small">Status</dt>
+                    <dd class="col-7"><span class="badge bg-{{ status_badge_class(worker.status) }}">{{ worker.status|title }}</span></dd>
+                    <dt class="col-5 text-muted small">Availability</dt>
+                    <dd class="col-7"><span class="badge bg-{{ status_badge_class(worker.availability) }}">{{ (worker.availability or '—')|replace('_',' ')|title }}</span></dd>
+                    <dt class="col-5 text-muted small">Phone</dt>
+                    <dd class="col-7">{{ worker.phone or '—' }}</dd>
+                    <dt class="col-5 text-muted small">WhatsApp</dt>
+                    <dd class="col-7">{{ worker.whatsapp or '—' }}</dd>
+                    <dt class="col-5 text-muted small">Email</dt>
+                    <dd class="col-7 text-break">{{ worker.email or '—' }}</dd>
+                    <dt class="col-5 text-muted small">City</dt>
+                    <dd class="col-7">{{ worker.city or '—' }}</dd>
+                    <dt class="col-5 text-muted small">Address</dt>
+                    <dd class="col-7">{{ worker.address or '—' }}</dd>
+                    <dt class="col-5 text-muted small">Experience</dt>
+                    <dd class="col-7">{{ worker.experience or '—' }}</dd>
+                    <dt class="col-5 text-muted small">Salary Type</dt>
+                    <dd class="col-7">{{ (worker.salary_type or 'daily')|title }}</dd>
+                    <dt class="col-5 text-muted small">Daily Rate</dt>
+                    <dd class="col-7">₹{{ worker.daily_salary or 0 }}</dd>
+                    <dt class="col-5 text-muted small">Hourly Rate</dt>
+                    <dd class="col-7">₹{{ worker.hourly_salary or 0 }}/hr</dd>
+                    <dt class="col-5 text-muted small">Bank Account</dt>
+                    <dd class="col-7">{{ worker.bank_account_number or '—' }}</dd>
+                    <dt class="col-5 text-muted small">UPI ID</dt>
+                    <dd class="col-7">{{ worker.upi_id or '—' }}</dd>
+                    <dt class="col-5 text-muted small">Skills</dt>
+                    <dd class="col-7">
+                        {% for skill in (worker.skills or []) %}
+                            <span class="badge bg-info text-dark me-1 mb-1">{{ skill }}</span>
+                        {% else %}
+                            <span class="text-muted">—</span>
+                        {% endfor %}
+                    </dd>
+                    <dt class="col-5 text-muted small">Registered</dt>
+                    <dd class="col-7">{{ worker.created_at | format_date if worker.created_at else '—' }}</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabs: Bookings, Attendance, Salary -->
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header p-0 bg-dark">
+                <ul class="nav nav-tabs border-0" id="workerTabs" role="tablist">
+                    <li class="nav-item"><button class="nav-link active text-white" data-bs-toggle="tab" data-bs-target="#bookingsTab">
+                        <i class="fas fa-calendar-check me-1"></i>Bookings ({{ bookings|length }})
+                    </button></li>
+                    <li class="nav-item"><button class="nav-link text-white" data-bs-toggle="tab" data-bs-target="#attendanceTab">
+                        <i class="fas fa-clock me-1"></i>Attendance ({{ attendance_records|length }})
+                    </button></li>
+                    <li class="nav-item"><button class="nav-link text-white" data-bs-toggle="tab" data-bs-target="#salaryTab">
+                        <i class="fas fa-rupee-sign me-1"></i>Salary ({{ salary_records|length }})
+                    </button></li>
+                </ul>
+            </div>
+            <div class="card-body p-0">
+                <div class="tab-content">
+                    <!-- Bookings Tab -->
+                    <div class="tab-pane fade show active" id="bookingsTab">
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover mb-0">
+                                <thead class="table-light">
+                                    <tr><th>Event</th><th>Date</th><th>Status</th><th>Wave</th></tr>
+                                </thead>
+                                <tbody>
+                                    {% for b in bookings %}
+                                    <tr>
+                                        <td>{{ b.event.get('name', '—') if b.event else '—' }}</td>
+                                        <td>{{ b.event.get('date', '—') if b.event else '—' }}</td>
+                                        <td><span class="badge bg-{{ status_badge_class(b.status) }}">{{ b.status }}</span></td>
+                                        <td>{{ b.wave or 1 }}</td>
+                                    </tr>
+                                    {% else %}
+                                    <tr><td colspan="4" class="text-center text-muted py-3">No bookings yet.</td></tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <!-- Attendance Tab -->
+                    <div class="tab-pane fade" id="attendanceTab">
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover mb-0">
+                                <thead class="table-light">
+                                    <tr><th>Event</th><th>Check-In</th><th>Check-Out</th><th>Hours</th><th>Status</th></tr>
+                                </thead>
+                                <tbody>
+                                    {% for a in attendance_records %}
+                                    <tr>
+                                        <td>{{ a.event.get('name', '—') if a.event else '—' }}</td>
+                                        <td>{{ a.checkin_time | format_datetime if a.checkin_time else '—' }}</td>
+                                        <td>{{ a.checkout_time | format_datetime if a.checkout_time else '—' }}</td>
+                                        <td>{{ a.hours_worked or 0 }}h</td>
+                                        <td><span class="badge bg-{{ status_badge_class(a.status) }}">{{ a.status or 'checked_in' }}</span></td>
+                                    </tr>
+                                    {% else %}
+                                    <tr><td colspan="5" class="text-center text-muted py-3">No attendance records.</td></tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <!-- Salary Tab -->
+                    <div class="tab-pane fade" id="salaryTab">
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover mb-0">
+                                <thead class="table-light">
+                                    <tr><th>Event</th><th>Amount</th><th>Type</th><th>Hours</th><th>Status</th><th>Date</th></tr>
+                                </thead>
+                                <tbody>
+                                    {% for s in salary_records %}
+                                    <tr>
+                                        <td>{{ s.event.get('name', '—') if s.event else '—' }}</td>
+                                        <td class="fw-semibold">₹{{ "%.2f"|format(s.amount|float) }}</td>
+                                        <td>{{ (s.salary_type or '—')|title }}</td>
+                                        <td>{{ s.hours_worked or '—' }}</td>
+                                        <td><span class="badge bg-{{ status_badge_class(s.status) }}">{{ s.status }}</span></td>
+                                        <td>{{ s.created_at | format_date if s.created_at else '—' }}</td>
+                                    </tr>
+                                    {% else %}
+                                    <tr><td colspan="6" class="text-center text-muted py-3">No salary records.</td></tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

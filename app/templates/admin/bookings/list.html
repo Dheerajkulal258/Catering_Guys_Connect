@@ -1,0 +1,110 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Bookings — Catering Guys Connect{% endblock %}
+{% block page_title %}Bookings &amp; Invitations{% endblock %}
+
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-1"><i class="fas fa-clipboard-check me-2 text-primary"></i>Bookings</h3>
+        <p class="text-muted mb-0">{{ total_count }} total booking record(s)</p>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form method="GET" action="{{ url_for('bookings.list_bookings') }}" class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold">Filter by Event</label>
+                <select name="event_id" class="form-select form-select-sm">
+                    <option value="">All Events</option>
+                    {% for ev in events_list %}
+                    <option value="{{ ev._id|string }}" {% if event_filter == ev._id|string %}selected{% endif %}>
+                        {{ ev.name }} ({{ ev.date }})
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold">Status</label>
+                <select name="status" class="form-select form-select-sm">
+                    <option value="">All Statuses</option>
+                    {% for s in ['invited', 'confirmed', 'rejected', 'withdrawn', 'completed', 'cancelled', 'expired', 'closed'] %}
+                    <option value="{{ s }}" {% if status_filter == s %}selected{% endif %}>{{ s|title }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary btn-sm flex-grow-1"><i class="fas fa-filter me-1"></i>Apply</button>
+                <a href="{{ url_for('bookings.list_bookings') }}" class="btn btn-outline-secondary btn-sm">Reset</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Worker</th>
+                        <th>Event</th>
+                        <th>Date</th>
+                        <th>Wave</th>
+                        <th>Status</th>
+                        <th>Updated</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for b in bookings %}
+                    <tr>
+                        <td>
+                            <div class="fw-semibold">{{ b.worker.get('full_name', 'Unknown') }}</div>
+                            <small class="text-muted">{{ b.worker.get('phone', '') }}</small>
+                        </td>
+                        <td>
+                            {% if b.event and b.event._id %}
+                            <a href="{{ url_for('events.event_detail', event_id=b.event._id|string) }}" class="text-decoration-none fw-medium">
+                                {{ b.event.get('name', '—') }}
+                            </a>
+                            {% else %}—{% endif %}
+                        </td>
+                        <td>{{ b.event.get('date', '—') }}</td>
+                        <td>Wave {{ b.wave or 1 }}</td>
+                        <td><span class="badge bg-{{ status_badge_class(b.status) }}">{{ (b.status or '')|title }}</span></td>
+                        <td class="small text-muted">{{ b.updated_at | format_datetime }}</td>
+                        <td class="text-end">
+                            <a href="{{ url_for('bookings.booking_detail', booking_id=b._id|string) }}" class="btn btn-sm btn-outline-primary me-1">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            {% if b.status in ['invited', 'confirmed'] %}
+                            <form method="POST" action="{{ url_for('bookings.cancel_booking', booking_id=b._id|string) }}" class="d-inline"
+                                  onsubmit="return confirm('Cancel this booking and trigger replacement?')">
+                                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fas fa-times"></i></button>
+                            </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="7" class="text-center text-muted py-4">No bookings match your filters.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% if total_pages > 1 %}
+<nav class="mt-4">
+    <ul class="pagination justify-content-center">
+        {% for p in range(1, total_pages + 1) %}
+        <li class="page-item {% if p == page %}active{% endif %}">
+            <a class="page-link" href="{{ url_for('bookings.list_bookings', page=p, status=status_filter, event_id=event_filter) }}">{{ p }}</a>
+        </li>
+        {% endfor %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

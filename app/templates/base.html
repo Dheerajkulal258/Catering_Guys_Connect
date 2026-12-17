@@ -24,7 +24,7 @@
     <!-- Flash Messages -->
     {% with messages = get_flashed_messages(with_categories=true) %}
         {% if messages %}
-            <div class="flash-messages" style="position:fixed;top:80px;right:20px;z-index:9999;min-width:300px;">
+            <div class="flash-messages" style="position:fixed;top:80px;right:20px;z-index:9999;min-width:300px;max-width:380px;">
                 {% for category, message in messages %}
                     <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show shadow" role="alert">
                         <i class="fas fa-{{ 'check-circle' if category == 'success' else 'exclamation-triangle' if category == 'warning' else 'info-circle' }} me-2"></i>
@@ -46,6 +46,17 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.6.0/socket.io.min.js"></script>
     <!-- Custom JS -->
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            setTimeout(function () {
+                document.querySelectorAll('.flash-messages .alert').forEach(function (el) {
+                    if (typeof bootstrap !== 'undefined' && bootstrap.Alert) {
+                        bootstrap.Alert.getOrCreateInstance(el).close();
+                    }
+                });
+            }, 5000);
+        });
+    </script>
 
     {% block extra_js %}{% endblock %}
 </body>

@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block title %}Event Attendance Scan — {{ event.name }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card shadow border-0">
+                <div class="card-header bg-dark text-white text-center py-3">
+                    <h4 class="fw-bold mb-0"><i class="fas fa-qrcode text-warning me-2"></i>Event Attendance</h4>
+                </div>
+                <div class="card-body p-4 text-center">
+                    <h5 class="fw-bold mb-1">{{ event.name }}</h5>
+                    <p class="text-muted small mb-3">
+                        <i class="fas fa-calendar me-1"></i>{{ event.date }} &bull;
+                        <i class="fas fa-map-marker-alt me-1"></i>{{ event.location }}
+                    </p>
+
+                    {% if not current_user.is_authenticated %}
+                        <div class="alert alert-warning">
+                            Please log in with your worker account to record attendance.
+                        </div>
+                        <a href="{{ url_for('worker_auth.login', next=request.path) }}" class="btn btn-warning w-100 fw-semibold">
+                            <i class="fas fa-sign-in-alt me-1"></i> Worker Login
+                        </a>
+                    {% else %}
+                        {% if existing %}
+                            <div class="alert alert-light border text-start mb-3">
+                                <div class="small"><strong>Check-in:</strong> {{ existing.checkin_time | format_datetime or '—' }}</div>
+                                <div class="small"><strong>Check-out:</strong> {{ existing.checkout_time | format_datetime or 'Not yet' }}</div>
+                                {% if existing.hours_worked is not none %}
+                                <div class="small"><strong>Hours Worked:</strong> {{ existing.hours_worked }}h</div>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+
+                        {% if not existing or not existing.checkin_time %}
+                            <form method="POST" action="{{ url_for('attendance.checkin') }}">
+                                <input type="hidden" name="event_id" value="{{ event_id }}">
+                                <button type="submit" class="btn btn-success btn-lg w-100 fw-bold mb-2">
+                                    <i class="fas fa-sign-in-alt me-2"></i>Check In Now
+                                </button>
+                            </form>
+                        {% elif not existing.checkout_time %}
+                            <form method="POST" action="{{ url_for('attendance.checkout') }}">
+                                <input type="hidden" name="event_id" value="{{ event_id }}">
+                                <button type="submit" class="btn btn-danger btn-lg w-100 fw-bold mb-2">
+                                    <i class="fas fa-sign-out-alt me-2"></i>Check Out Now
+                                </button>
+                            </form>
+                        {% else %}
+                            <div class="alert alert-success mb-3">
+                                <i class="fas fa-check-circle me-1"></i> Shift attendance completed ({{ existing.hours_worked }} hours).
+                            </div>
+                        {% endif %}
+
+                        <a href="{{ url_for('workers.dashboard') }}" class="btn btn-outline-secondary btn-sm mt-2">
+                            <i class="fas fa-arrow-left me-1"></i> Back to Worker Dashboard
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Salary Detail — Catering Guys Connect{% endblock %}
+{% block page_title %}Salary Record Detail{% endblock %}
+
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="fw-bold mb-0">Salary Payment Details</h3>
+    <a href="{{ url_for('salary.list_salary') }}" class="btn btn-outline-secondary btn-sm">
+        <i class="fas fa-arrow-left me-1"></i> Back to Payroll
+    </a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3 text-muted">Worker</dt>
+            <dd class="col-sm-9 fw-semibold">{{ salary.worker.get('full_name', '—') }} (<code>{{ salary.worker.get('worker_id', '') }}</code>)</dd>
+            <dt class="col-sm-3 text-muted">Event</dt>
+            <dd class="col-sm-9">{{ salary.event.get('name', '—') }} ({{ salary.event.get('date', '') }})</dd>
+            <dt class="col-sm-3 text-muted">Amount</dt>
+            <dd class="col-sm-9 fs-5 fw-bold text-success">{{ salary.amount | format_currency }}</dd>
+            <dt class="col-sm-3 text-muted">Salary Type</dt>
+            <dd class="col-sm-9">{{ (salary.salary_type or 'daily')|title }}</dd>
+            <dt class="col-sm-3 text-muted">Hours Worked</dt>
+            <dd class="col-sm-9">{{ salary.hours_worked or 0 }} hours</dd>
+            <dt class="col-sm-3 text-muted">Status</dt>
+            <dd class="col-sm-9"><span class="badge bg-{{ status_badge_class(salary.status) }}">{{ (salary.status or 'pending')|title }}</span></dd>
+            <dt class="col-sm-3 text-muted">Payment Method</dt>
+            <dd class="col-sm-9">{{ salary.payment_method or '—' }}</dd>
+            <dt class="col-sm-3 text-muted">Account / UPI ID</dt>
+            <dd class="col-sm-9">{{ salary.payout_account or '—' }}</dd>
+            <dt class="col-sm-3 text-muted">Transaction ID</dt>
+            <dd class="col-sm-9">{{ salary.transaction_id or '—' }}</dd>
+            <dt class="col-sm-3 text-muted">Paid Date</dt>
+            <dd class="col-sm-9">{{ salary.paid_at | format_datetime or '—' }}</dd>
+            <dt class="col-sm-3 text-muted">Notes</dt>
+            <dd class="col-sm-9">{{ salary.notes or '—' }}</dd>
+        </dl>
+    </div>
+</div>
+{% endblock %}

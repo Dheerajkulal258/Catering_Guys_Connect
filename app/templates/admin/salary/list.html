@@ -1,0 +1,236 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Salary &amp; Payouts — Catering Guys Connect{% endblock %}
+{% block page_title %}Salary &amp; Payroll Management{% endblock %}
+
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <div>
+        <h3 class="fw-bold mb-1"><i class="fas fa-wallet me-2 text-success"></i>Salary &amp; Payouts</h3>
+        <p class="text-muted mb-0">Track worker wages, approve pending payouts, and generate event payroll.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('reports.salary_excel', status=filters.status) }}" class="btn btn-outline-success btn-sm">
+            <i class="fas fa-file-excel me-1"></i> Excel
+        </a>
+        <a href="{{ url_for('reports.salary_pdf', status=filters.status) }}" class="btn btn-outline-danger btn-sm">
+            <i class="fas fa-file-pdf me-1"></i> PDF
+        </a>
+    </div>
+</div>
+
+<!-- Stats Row -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm p-3">
+            <div class="small text-muted">Total Paid</div>
+            <div class="fs-3 fw-bold text-success">{{ stats.total_paid | format_currency }}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm p-3">
+            <div class="small text-muted">Pending Payouts</div>
+            <div class="fs-3 fw-bold text-warning">{{ stats.total_pending | format_currency }}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm p-3">
+            <div class="small text-muted">Generate Event Payroll</div>
+            <form method="POST" action="" id="calcSalaryForm" class="d-flex gap-2 mt-1"
+                  onsubmit="const id=document.getElementById('calcEventSelect').value; if(!id){alert('Select an event');return false;} this.action='/admin/salary/calculate/' + id;">
+                <select id="calcEventSelect" class="form-select form-select-sm">
+                    <option value="">Select event…</option>
+                    {% for ev in events_for_calc %}
+                    <option value="{{ ev._id|string }}">{{ ev.name }} ({{ ev.date }})</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-primary btn-sm text-nowrap">Calculate</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form method="GET" action="{{ url_for('salary.list_salary') }}" class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">Worker Search</label>
+                <input type="text" name="q" class="form-control form-control-sm" placeholder="Name, Worker ID, Phone" value="{{ filters.q }}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold">Status</label>
+                <select name="status" class="form-select form-select-sm">
+                    <option value="">All</option>
+                    <option value="pending" {% if filters.status == 'pending' %}selected{% endif %}>Pending</option>
+                    <option value="paid" {% if filters.status == 'paid' %}selected{% endif %}>Paid</option>
+                    <option value="cancelled" {% if filters.status == 'cancelled' %}selected{% endif %}>Cancelled</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold">From Date</label>
+                <input type="date" name="date_from" class="form-control form-control-sm" value="{{ filters.date_from }}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold">To Date</label>
+                <input type="date" name="date_to" class="form-control form-control-sm" value="{{ filters.date_to }}">
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary btn-sm flex-grow-1"><i class="fas fa-search me-1"></i> Filter</button>
+                <a href="{{ url_for('salary.list_salary') }}" class="btn btn-outline-secondary btn-sm">Reset</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Salary Table -->
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Worker</th>
+                        <th>Event</th>
+                        <th>Amount</th>
+                        <th>Type / Hours</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in records %}
+                    <tr>
+                        <td>
+                            <div class="fw-semibold">{{ s.worker.get('full_name', 'Unknown') }}</div>
+                            <small class="text-muted"><code>{{ s.worker.get('worker_id', '') }}</code></small>
+                        </td>
+                        <td>{{ s.event.get('name', '—') }}</td>
+                        <td class="fw-bold">{{ s.amount | format_currency }}</td>
+                        <td>
+                            <span class="badge bg-light text-dark border">{{ (s.salary_type or 'daily')|title }}</span>
+                            {% if s.hours_worked %}<small class="text-muted ms-1">{{ s.hours_worked }}h</small>{% endif %}
+                        </td>
+                        <td><span class="badge bg-{{ status_badge_class(s.status) }}">{{ (s.status or 'pending')|title }}</span></td>
+                        <td class="small">{{ (s.paid_at or s.created_at) | format_date }}</td>
+                        <td class="text-end">
+                            <a href="{{ url_for('salary.salary_detail', salary_id=s._id|string) }}" class="btn btn-sm btn-outline-primary me-1">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            {% if s.status == 'pending' %}
+                            <button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#payModal{{ s._id|string }}">
+                                <i class="fas fa-check me-1"></i> Pay
+                            </button>
+
+                            <!-- Payment Modal -->
+                            <div class="modal fade text-start" id="payModal{{ s._id|string }}" tabindex="-1">
+                                <div class="modal-dialog">
+                                    <form method="POST" action="{{ url_for('salary.pay_salary', salary_id=s._id|string) }}" class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title">Record Salary Payment</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <p class="mb-3">Paying <strong>{{ s.worker.get('full_name') }}</strong>: <strong>{{ s.amount | format_currency }}</strong></p>
+                                            <div class="mb-3">
+                                                <label class="form-label fw-semibold">Payment Method</label>
+                                                <select name="payment_method"
+                                                        class="form-select js-payment-method"
+                                                        data-account="{{ s.worker.get('bank_account_number', '') }}"
+                                                        data-upi="{{ s.worker.get('upi_id', '') }}">
+                                                    <option value="UPI">UPI</option>
+                                                    <option value="Bank Transfer">Bank Transfer</option>
+                                                    <option value="Cash">Cash</option>
+                                                </select>
+                                            </div>
+                                            <div class="mb-3 js-payout-account-group">
+                                                <label class="form-label fw-semibold js-payout-account-label">UPI ID</label>
+                                                <input type="text" name="payout_account" class="form-control js-payout-account-input"
+                                                       value="{{ s.worker.get('upi_id', '') }}"
+                                                       placeholder="e.g. name@okaxis">
+                                                <div class="form-text js-payout-account-hint"></div>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label fw-semibold">Transaction / Reference ID</label>
+                                                <input type="text" name="transaction_id" class="form-control" placeholder="Optional reference number">
+                                            </div>
+                                            <div class="mb-0">
+                                                <label class="form-label fw-semibold">Notes</label>
+                                                <textarea name="notes" class="form-control" rows="2" placeholder="Payment remarks"></textarea>
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                            <button type="submit" class="btn btn-success">Confirm Payment</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="7" class="text-center text-muted py-4">No salary records found.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block page_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    function syncPayoutField(selectEl) {
+        const modal = selectEl.closest('.modal');
+        if (!modal) return;
+        const group = modal.querySelector('.js-payout-account-group');
+        const label = modal.querySelector('.js-payout-account-label');
+        const input = modal.querySelector('.js-payout-account-input');
+        const hint = modal.querySelector('.js-payout-account-hint');
+        if (!group || !label || !input || !hint) return;
+
+        const method = selectEl.value;
+        const defaultAccount = (selectEl.dataset.account || '').trim();
+        const defaultUpi = (selectEl.dataset.upi || '').trim();
+
+        if (method === 'Bank Transfer') {
+            group.style.display = 'block';
+            label.textContent = 'Bank Account Number';
+            input.placeholder = 'Enter bank account number';
+            input.value = defaultAccount;
+            hint.innerHTML = defaultAccount
+                ? '<span class="text-success"><i class="fas fa-check-circle me-1"></i>Default bank account from worker profile.</span>'
+                : '<span class="text-warning"><i class="fas fa-exclamation-circle me-1"></i>Worker has not added a bank account number yet.</span>';
+        } else if (method === 'UPI') {
+            group.style.display = 'block';
+            label.textContent = 'UPI ID';
+            input.placeholder = 'Enter UPI ID (e.g. name@okaxis)';
+            input.value = defaultUpi;
+            hint.innerHTML = defaultUpi
+                ? '<span class="text-success"><i class="fas fa-check-circle me-1"></i>Default UPI ID from worker profile.</span>'
+                : '<span class="text-warning"><i class="fas fa-exclamation-circle me-1"></i>Worker has not added a UPI ID yet.</span>';
+        } else {
+            group.style.display = 'none';
+            input.value = '';
+            hint.textContent = '';
+        }
+    }
+
+    document.querySelectorAll('.js-payment-method').forEach(function (selectEl) {
+        syncPayoutField(selectEl);
+        selectEl.addEventListener('change', function () {
+            syncPayoutField(selectEl);
+        });
+        const modalEl = selectEl.closest('.modal');
+        if (modalEl) {
+            modalEl.addEventListener('show.bs.modal', function () {
+                syncPayoutField(selectEl);
+            });
+        }
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,23 @@
+/* Admin Dashboard Custom Styles */
+.kpi-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.table th {
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+
+.nav-tabs .nav-link {
+    color: rgba(255, 255, 255, 0.75) !important;
+    border: none;
+}
+
+.nav-tabs .nav-link.active {
+    background-color: #FF6B35 !important;
+    color: #ffffff !important;
+    font-weight: 600;
+}
